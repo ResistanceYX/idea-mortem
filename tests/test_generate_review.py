@@ -256,5 +256,25 @@ class ReviewGeneratorTests(unittest.TestCase):
             render_review(root)
 
 
+    def test_zero_death_post_mortem_keeps_normal_review_period_and_pending_row(self) -> None:
+        root = self.make_repo()
+        file = root / "nodes" / "0001-zero.yaml"
+        file.write_text(node_text("zero", "零主死法测试", "2027-01-01"), encoding="utf-8")
+        data = yaml.safe_load(file.read_text(encoding="utf-8"))
+        data["档案类型"] = "验尸"
+        data["复活状态"] = "复活候选"
+        data["死法"] = []
+        data["实践错误"] = [{"类型": "管理层决策失误", "证据": "真实实施记录"}]
+        file.write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False), encoding="utf-8")
+
+        content = generate_review(root)
+
+        self.assertIn("[零主死法测试](nodes/0001-zero.yaml)", content)
+        self.assertIn("| 待复核 | — | — | — |", content)
+        self.assertIn("| 一年 | 1 |", content)
+        self.assertIn("| **合计** | **1** |", content)
+        self.assertTrue(review_is_current(root))
+
+
 if __name__ == "__main__":
     unittest.main()

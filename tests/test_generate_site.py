@@ -1681,5 +1681,88 @@ class SiteGeneratorTests(unittest.TestCase):
             build_site(root, root.parent)
 
 
+    def test_secondary_is_detail_only_and_practice_never_enters_public_outputs(self) -> None:
+        root = self.make_repo()
+        alpha = self.add_node(root, "alpha", "甲节点")
+        data = yaml.safe_load(alpha.read_text(encoding="utf-8"))
+        data["死法"][0]["类型"] = "季节魔咒"
+        data["死法"][0]["二级死法"] = '热度衰减型<script>alert("secondary")</script>SECONDARY-TOKEN'
+        data["实践错误"] = [
+            {
+                "类型": "PRIVATE-PRACTICE-TYPE",
+                "证据": "PRIVATE-PRACTICE-EVIDENCE",
+                "推理": "PRIVATE-PRACTICE-REASONING",
+                "案例": "PRIVATE-PRACTICE-CASE",
+                "证据链接": ["https://practice.example.com/PRIVATE-PRACTICE-LINK"],
+                "置信度": "中",
+                "备注": "PRIVATE-PRACTICE-NOTE",
+            }
+        ]
+        alpha.write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False), encoding="utf-8")
+
+        output = self.build(root)
+        detail = (output / "nodes" / "alpha.html").read_text(encoding="utf-8")
+        index = (output / "index.html").read_text(encoding="utf-8")
+        search_index = (output / "data" / "search-index.json").read_text(encoding="utf-8")
+        nodes_payload = (output / "data" / "nodes.json").read_text(encoding="utf-8")
+        graph_payload = (output / "data" / "graph.json").read_text(encoding="utf-8")
+
+        self.assertIn("<h4>二级死法</h4>", detail)
+        self.assertIn("SECONDARY-TOKEN", detail)
+        self.assertIn("&lt;script&gt;alert(&quot;secondary&quot;)&lt;/script&gt;", detail)
+        self.assertNotIn('<script>alert("secondary")</script>', detail)
+        for public_payload in (index, search_index, nodes_payload, graph_payload):
+            self.assertNotIn("SECONDARY-TOKEN", public_payload)
+            self.assertNotIn("PRIVATE-PRACTICE", public_payload)
+            self.assertNotIn("practice.example.com", public_payload)
+        self.assertNotIn("PRIVATE-PRACTICE", detail)
+        self.assertNotIn("practice.example.com", detail)
+        self.assertNotIn("二级死法", search_index)
+        self.assertNotIn("二级死法", nodes_payload)
+        self.assertNotIn("实践错误", nodes_payload)
+        self.assertNotIn("实践错误", graph_payload)
+
+    def test_zero_death_post_mortem_has_explicit_empty_state_without_public_practice(self) -> None:
+        root = self.make_repo()
+        alpha = self.add_node(root, "alpha", "甲节点", archive="验尸", status="复活候选")
+        data = yaml.safe_load(alpha.read_text(encoding="utf-8"))
+        data["死法"] = []
+        data["结论边界"] = "只证明该实施案例失败，不证明点子核心机制不成立"
+        data["商业及社会价值评估"] = "隔离测试中的未验证价值评估"
+        data["实践错误"] = [
+            {
+                "类型": "PRIVATE-ZERO-PRACTICE-TYPE",
+                "证据": "PRIVATE-ZERO-PRACTICE-EVIDENCE",
+                "推理": "PRIVATE-ZERO-PRACTICE-REASONING",
+                "案例": "PRIVATE-ZERO-PRACTICE-CASE",
+                "证据链接": [],
+                "置信度": "中",
+            }
+        ]
+        alpha.write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False), encoding="utf-8")
+
+        output = self.build(root)
+        detail = (output / "nodes" / "alpha.html").read_text(encoding="utf-8")
+        index = (output / "index.html").read_text(encoding="utf-8")
+        search_index = (output / "data" / "search-index.json").read_text(encoding="utf-8")
+        nodes = json.loads((output / "data" / "nodes.json").read_text(encoding="utf-8"))
+        graph_payload = (output / "data" / "graph.json").read_text(encoding="utf-8")
+
+        self.assertIn('id="no-primary-deaths"', detail)
+        self.assertIn("零主死法验尸", detail)
+        self.assertIn("只证明该实施案例失败，不证明点子核心机制不成立", detail)
+        self.assertNotIn('<details class="death"', detail)
+        self.assertNotIn('id="death-actions"', detail)
+        self.assertNotIn("全部展开", detail)
+        self.assertIn('<div class="record-deaths">零主死法验尸</div>', index)
+        self.assertIn('data-deaths=""', index)
+        self.assertNotIn('name="death-filter" value="零主死法验尸"', index)
+        self.assertIn('<strong>0</strong><span>死法条目</span>', index)
+        self.assertEqual([], nodes[0]["死法类型"])
+        self.assertNotIn("实践错误", nodes[0])
+        for public_payload in (detail, index, search_index, graph_payload):
+            self.assertNotIn("PRIVATE-ZERO-PRACTICE", public_payload)
+
+
 if __name__ == "__main__":
     unittest.main()

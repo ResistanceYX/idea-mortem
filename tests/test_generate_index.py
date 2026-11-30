@@ -6,6 +6,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+import yaml
+
 from scripts.generate_index import expected_index, generate_index, index_is_current, main
 
 
@@ -105,6 +107,28 @@ class IndexGeneratorTests(unittest.TestCase):
                 exit_code = main()
         self.assertEqual(1, exit_code)
         self.assertIn("INDEX.md 与当前节点不同步", output.getvalue())
+
+
+    def test_zero_death_post_mortem_has_clear_row_and_no_auxiliary_statistics(self) -> None:
+        root = self.make_repo()
+        file = root / "nodes" / "0001-zero.yaml"
+        file.write_text(node_text("zero", "零主死法测试"), encoding="utf-8")
+        data = yaml.safe_load(file.read_text(encoding="utf-8"))
+        data["档案类型"] = "验尸"
+        data["复活状态"] = "复活候选"
+        data["死法"] = []
+        data["实践错误"] = [{"类型": "AUXILIARY-ONLY", "证据": "PRIVATE-INDEX-PRACTICE"}]
+        file.write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False), encoding="utf-8")
+
+        content = generate_index(root)
+
+        self.assertIn("| 零主死法验尸 |", content)
+        self.assertIn("- 死法：0 条", content)
+        self.assertIn("| 伪需求 | 0 | 0 |", content)
+        self.assertNotIn("AUXILIARY-ONLY", content)
+        self.assertNotIn("PRIVATE-INDEX-PRACTICE", content)
+        self.assertNotIn("二级死法统计", content)
+        self.assertTrue(index_is_current(root))
 
 
 if __name__ == "__main__":

@@ -50,6 +50,20 @@ def internal_death() -> dict:
     }
 
 
+def practice_error(links: list[str] | None = None, confidence: str = "中") -> dict:
+    return {
+        "类型": "管理层决策失误",
+        "证据": "创始人自我分析" if links is None else "公开实施记录",
+        "推理": "具体实践错误影响关键运维并造成该案例停止，但不足以证明点子核心机制在普通合格实施者条件下不成立",
+        "案例": "具有真实实施、停止与复盘记录的隔离测试案例",
+        "证据链接": links or [],
+        "置信度": confidence,
+    }
+
+
+UNSET = object()
+
+
 class ValidatorTests(unittest.TestCase):
     def make_repo(self) -> Path:
         temp = tempfile.TemporaryDirectory()
@@ -73,6 +87,29 @@ class ValidatorTests(unittest.TestCase):
         if relations is not None:
             data["相关节点"] = relations
         file = root / "nodes" / f"{stem}.yaml"
+        file.write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False), encoding="utf-8")
+        return file
+
+    def write_zero_death_node(
+        self,
+        root: Path,
+        *,
+        practice: object = UNSET,
+        status: str = "复活候选",
+        boundary: object = "只证明该实施案例失败，不证明点子核心机制不成立",
+    ) -> Path:
+        data = yaml.safe_load(node_text("test-node"))
+        data["档案类型"] = "验尸"
+        data["复活状态"] = status
+        data["商业及社会价值评估"] = "隔离测试中的未验证价值评估，不冒充真实商业结论"
+        data["死法"] = []
+        if practice is not UNSET:
+            data["实践错误"] = practice
+        else:
+            data["实践错误"] = [practice_error()]
+        if boundary is not UNSET:
+            data["结论边界"] = boundary
+        file = root / "nodes" / "0001-test-node.yaml"
         file.write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False), encoding="utf-8")
         return file
 
@@ -459,6 +496,239 @@ id: broken-node
         with_new_source = validate_repository(root)
         self.assertEqual([], with_new_source["errors"])
         self.assertNotIn("新增同源来源", "\n".join(with_new_source["warnings"]))
+
+
+    def test_optional_practice_and_secondary_fields_accept_supported_forms(self) -> None:
+        root = self.make_repo()
+        file = root / "nodes" / "0001-test-node.yaml"
+        file.write_text(node_text("test-node"), encoding="utf-8")
+        self.assertEqual([], validate_repository(root)["errors"])
+
+        data = yaml.safe_load(file.read_text(encoding="utf-8"))
+        data["实践错误"] = "无"
+        data["死法"][0]["类型"] = "季节魔咒"
+        data["死法"][0]["二级死法"] = "热度衰减型"
+        file.write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False), encoding="utf-8")
+        self.assertEqual([], validate_repository(root)["errors"])
+
+        data["死法"][0]["二级死法"] = "未登记候选只验证首阶段不做目录语义校验"
+        file.write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False), encoding="utf-8")
+        self.assertEqual([], validate_repository(root)["errors"])
+
+    def test_secondary_death_must_be_a_nonempty_string_when_present(self) -> None:
+        root = self.make_repo()
+        file = root / "nodes" / "0001-test-node.yaml"
+        file.write_text(node_text("test-node"), encoding="utf-8")
+        data = yaml.safe_load(file.read_text(encoding="utf-8"))
+
+        for value in ("", "  ", None, 123, ["热度衰减型"], {"名称": "热度衰减型"}):
+            with self.subTest(value=value):
+                data["死法"][0]["二级死法"] = value
+                file.write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False), encoding="utf-8")
+                result = validate_repository(root)
+                self.assertIn("二级死法如填写则必须是非空字符串", "\n".join(result["errors"]))
+
+    def test_pre_review_practice_must_be_omitted_or_none_marker(self) -> None:
+        root = self.make_repo()
+        file = root / "nodes" / "0001-test-node.yaml"
+        file.write_text(node_text("test-node"), encoding="utf-8")
+        data = yaml.safe_load(file.read_text(encoding="utf-8"))
+        data["实践错误"] = "无"
+        file.write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False), encoding="utf-8")
+        self.assertEqual([], validate_repository(root)["errors"])
+
+        for value in ([practice_error()], [], None, "尚未发生"):
+            with self.subTest(value=value):
+                data["实践错误"] = value
+                file.write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False), encoding="utf-8")
+                result = validate_repository(root)
+                self.assertIn("预审节点的实践错误只能省略或填 `无`", "\n".join(result["errors"]))
+
+    def test_post_mortem_practice_accepts_omission_none_marker_and_valid_list(self) -> None:
+        root = self.make_repo()
+        file = root / "nodes" / "0001-test-node.yaml"
+        file.write_text(node_text("test-node"), encoding="utf-8")
+        data = yaml.safe_load(file.read_text(encoding="utf-8"))
+        data["档案类型"] = "验尸"
+
+        for value in (UNSET, "无", [practice_error()]):
+            with self.subTest(value=value):
+                if value is UNSET:
+                    data.pop("实践错误", None)
+                else:
+                    data["实践错误"] = value
+                file.write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False), encoding="utf-8")
+                self.assertEqual([], validate_repository(root)["errors"])
+
+    def test_practice_entries_enforce_structure_type_and_evidence_rules(self) -> None:
+        root = self.make_repo()
+        file = root / "nodes" / "0001-test-node.yaml"
+        file.write_text(node_text("test-node"), encoding="utf-8")
+        data = yaml.safe_load(file.read_text(encoding="utf-8"))
+        data["档案类型"] = "验尸"
+
+        data["实践错误"] = []
+        file.write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False), encoding="utf-8")
+        self.assertIn("实践错误必须是 `无` 或非空数组", "\n".join(validate_repository(root)["errors"]))
+
+        invalid = practice_error()
+        invalid["类型"] = "伪需求"
+        invalid["额外字段"] = "不允许"
+        data["实践错误"] = [invalid]
+        file.write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False), encoding="utf-8")
+        messages = "\n".join(validate_repository(root)["errors"])
+        self.assertIn("实践错误类型不得使用一级死法枚举代替", messages)
+        self.assertIn("存在未定义字段 `额外字段`", messages)
+
+        invalid["类型"] = "  伪需求  "
+        invalid.pop("额外字段")
+        file.write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False), encoding="utf-8")
+        self.assertIn("实践错误类型不得使用一级死法枚举代替", "\n".join(validate_repository(root)["errors"]))
+
+        data["实践错误"] = [practice_error(["https://example.com/one"], "高")]
+        file.write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False), encoding="utf-8")
+        self.assertIn("高置信度至少需要两个不同证据来源", "\n".join(validate_repository(root)["errors"]))
+
+        data["实践错误"] = [practice_error([
+            "https://arxiv.org/abs/2408.14007v1",
+            "https://arxiv.org/html/2408.14007v3",
+        ], "高")]
+        file.write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False), encoding="utf-8")
+        result = validate_repository(root)
+        self.assertIn("高置信度至少需要两个不同证据来源", "\n".join(result["errors"]))
+        self.assertIn("单条实践错误内存在重复或同源变体链接", "\n".join(result["warnings"]))
+
+        data["实践错误"] = [practice_error([
+            "https://example.com/one",
+            "https://example.org/two",
+        ], "高")]
+        file.write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False), encoding="utf-8")
+        result = validate_repository(root)
+        self.assertEqual([], result["errors"])
+        self.assertEqual(0, result["unique_links"])
+        self.assertEqual(0, result["unique_sources"])
+        self.assertEqual(0, result["link_occurrences"])
+
+    def test_practice_link_limits_and_url_safety_match_main_death_rules(self) -> None:
+        root = self.make_repo()
+        file = root / "nodes" / "0001-test-node.yaml"
+        file.write_text(node_text("test-node"), encoding="utf-8")
+        data = yaml.safe_load(file.read_text(encoding="utf-8"))
+        data["档案类型"] = "验尸"
+
+        data["实践错误"] = [practice_error([f"https://example.com/source-{index}" for index in range(9)])]
+        file.write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False), encoding="utf-8")
+        self.assertIn("单条实践错误超过8个证据链接时必须备注原因", "\n".join(validate_repository(root)["errors"]))
+
+        too_many = practice_error([f"https://example.com/source-{index}" for index in range(17)])
+        too_many["备注"] = "隔离测试链接数量上限"
+        data["实践错误"] = [too_many]
+        file.write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False), encoding="utf-8")
+        self.assertIn("单条实践错误的证据链接不得超过16个", "\n".join(validate_repository(root)["errors"]))
+
+        data["实践错误"] = [practice_error(["not-a-url", "https://example.com/evidence.pdf"])]
+        file.write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False), encoding="utf-8")
+        messages = "\n".join(validate_repository(root)["errors"])
+        self.assertIn("证据链接格式异常", messages)
+        self.assertIn("不得使用 PDF 直链或下载接口", messages)
+
+    def test_zero_death_post_mortem_valid_exception(self) -> None:
+        for status in ("复活候选", "已复活"):
+            with self.subTest(status=status):
+                root = self.make_repo()
+                self.write_zero_death_node(root, status=status)
+                result = validate_repository(root)
+                self.assertEqual([], result["errors"])
+                self.assertEqual(0, result["deaths"])
+
+    def test_zero_death_is_rejected_for_pre_review(self) -> None:
+        root = self.make_repo()
+        file = root / "nodes" / "0001-test-node.yaml"
+        file.write_text(node_text("test-node"), encoding="utf-8")
+        data = yaml.safe_load(file.read_text(encoding="utf-8"))
+        data["死法"] = []
+        data["实践错误"] = [practice_error()]
+        file.write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False), encoding="utf-8")
+
+        messages = "\n".join(validate_repository(root)["errors"])
+        self.assertIn("预审的主死法列表必须非空", messages)
+        self.assertIn("预审节点的实践错误只能省略或填 `无`", messages)
+
+    def test_zero_death_requires_practice_revival_status_and_boundary(self) -> None:
+        root = self.make_repo()
+        self.write_zero_death_node(root, practice="无")
+        self.assertIn("零主死法验尸必须至少有一条有证据的实践错误", "\n".join(validate_repository(root)["errors"]))
+
+        root = self.make_repo()
+        self.write_zero_death_node(root, practice=[])
+        messages = "\n".join(validate_repository(root)["errors"])
+        self.assertIn("实践错误必须是 `无` 或非空数组", messages)
+        self.assertIn("零主死法验尸必须至少有一条有证据的实践错误", messages)
+
+        root = self.make_repo()
+        file = self.write_zero_death_node(root)
+        data = yaml.safe_load(file.read_text(encoding="utf-8"))
+        data.pop("实践错误")
+        file.write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False), encoding="utf-8")
+        self.assertIn("零主死法验尸必须至少有一条有证据的实践错误", "\n".join(validate_repository(root)["errors"]))
+
+        root = self.make_repo()
+        self.write_zero_death_node(root, status="死透")
+        self.assertIn("零主死法验尸不得标为死透", "\n".join(validate_repository(root)["errors"]))
+
+        root = self.make_repo()
+        self.write_zero_death_node(root, boundary=UNSET)
+        self.assertIn("零主死法验尸必须填写结论边界", "\n".join(validate_repository(root)["errors"]))
+
+
+    def test_practice_and_secondary_do_not_expand_main_reuse_quota_or_statistics(self) -> None:
+        root = self.make_repo()
+        variants = [
+            "https://github.com/OpenAI/Repo/blob/main/docs/A.md",
+            "https://raw.githubusercontent.com/openai/repo/main/docs/A.md",
+        ]
+        deaths = [public_death([variants[0]]), public_death([variants[1]]), internal_death()]
+        for death in deaths:
+            death["二级死法"] = "任意二级标签均不增加主死法条数"
+        file = self.write_node(root, "0001-test-node", deaths)
+        data = yaml.safe_load(file.read_text(encoding="utf-8"))
+        data["档案类型"] = "验尸"
+        data["实践错误"] = [practice_error(["https://practice.example.com/case"])]
+        file.write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False), encoding="utf-8")
+
+        result = validate_repository(root)
+        messages = "\n".join(result["errors"])
+
+        self.assertIn("复用 2 次，超过 n-2=1", messages)
+        self.assertEqual(3, result["deaths"])
+        self.assertEqual(2, result["unique_links"])
+        self.assertEqual(1, result["unique_sources"])
+        self.assertEqual(2, result["link_occurrences"])
+        self.assertNotIn("practice.example.com", messages)
+
+    def test_practice_links_do_not_create_related_cluster_warnings(self) -> None:
+        root = self.make_repo()
+        links = [f"https://practice.example.com/shared-{index}" for index in range(4)]
+        stems = ("0001-alpha", "0002-beta")
+        for stem in stems:
+            self.write_node(
+                root,
+                stem,
+                [internal_death()],
+                [{"节点": stems[1] if stem == stems[0] else stems[0], "关系": "测试关联"}],
+            )
+        for stem in stems:
+            file = root / "nodes" / f"{stem}.yaml"
+            data = yaml.safe_load(file.read_text(encoding="utf-8"))
+            data["档案类型"] = "验尸"
+            data["实践错误"] = [practice_error([url]) for url in links]
+            file.write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False), encoding="utf-8")
+
+        result = validate_repository(root)
+
+        self.assertEqual([], result["errors"])
+        self.assertEqual([], result["warnings"])
+        self.assertEqual(0, result["unique_links"])
 
 
 if __name__ == "__main__":
