@@ -1388,6 +1388,7 @@ def render_index(
         domain = text(data.get("领域"))
         subdomain = text(data.get("子领域"))
         types = death_types(data)
+        types_label = "、".join(types) if types else "零主死法验尸"
         status = text(data.get("复活状态"))
         archive = text(data.get("档案类型"))
         expiry = text(data.get("死因保质期"))
@@ -1415,7 +1416,7 @@ def render_index(
       <p class="record-id">#{escape(node_number)} · {escape(node_id)}</p>
     </div>
     <div class="record-domain">{escape(domain)}<br><span class="record-id">{escape(subdomain)}</span></div>
-    <div class="record-deaths">{escape("、".join(types))}</div>
+    <div class="record-deaths">{escape(types_label)}</div>
     <div class="record-status"><span class="archive-status">{archive_term(archive)}</span><span class="status-tag revival-tag {revival_class(status)}">{escape(status)}</span></div>
     <div class="record-expiry" data-expiry="{escape(expiry)}"><time class="expiry-date" datetime="{escape(expiry)}">{escape(expiry)}</time></div>
   </div>
@@ -1601,8 +1602,9 @@ def render_detail(
         if boundary else ""
     )
 
+    deaths = data.get("死法", []) or []
     deaths_html = []
-    for index, death in enumerate(data.get("死法", []), start=1):
+    for index, death in enumerate(deaths, start=1):
         if not isinstance(death, dict):
             continue
         links = death.get("证据链接", []) or []
@@ -1621,6 +1623,10 @@ def render_detail(
             '</p>'
             if public_material else ""
         )
+        secondary_html = (
+            f'<h4>二级死法</h4><p>{escape(death["二级死法"])}</p>\n    '
+            if death.get("二级死法") else ""
+        )
         optional_sections = []
         for field in ("案例", "备注"):
             if death.get(field):
@@ -1633,7 +1639,7 @@ def render_detail(
     <span class="confidence">置信度：{escape(death.get('置信度'))}</span>
   </summary>
   <div class="death-body">
-    <h4>证据</h4>
+    {secondary_html}<h4>证据</h4>
     <p>{escape(death.get('证据'))}</p>
     <h4>推理／分析</h4>
     {render_prose(reasoning)}
@@ -1642,6 +1648,24 @@ def render_detail(
     {links_html}
   </div>
 </details>"""
+        )
+
+    death_actions_html = ""
+    death_usage = ""
+    zero_deaths_html = ""
+    if deaths_html:
+        death_actions_html = '''<div class="death-actions" id="death-actions" hidden>
+          <button type="button" id="expand-deaths">全部展开</button>
+          <button type="button" id="collapse-deaths">全部收起</button>
+        </div>'''
+        death_usage = "启用脚本时，各死法默认收起，可逐条展开；通过死法锚点打开时会自动展开目标。"
+    else:
+        zero_deaths_html = (
+            '<p class="notice zero-death-state" id="no-primary-deaths">'
+            '<strong>零主死法验尸：</strong>当前未登记可成立的主死法归因。'
+            '这里只证明该实施案例失败，不证明点子核心机制不成立；'
+            '实践错误辅助记录仅在原始YAML中保存，不在本页展开。'
+            '</p>'
         )
 
     parts = data.get("可拆零件", []) or []
@@ -1716,13 +1740,10 @@ def render_detail(
     <section class="content-section">
       <div class="section-heading-row">
         <h2>死因与证据</h2>
-        <div class="death-actions" id="death-actions" hidden>
-          <button type="button" id="expand-deaths">全部展开</button>
-          <button type="button" id="collapse-deaths">全部收起</button>
-        </div>
+        {death_actions_html}
       </div>
-      <p class="notice">置信度表示当前证据与推理的可靠程度，不是失败概率。预审不得理解为已经发生的失败。启用脚本时，各死法默认收起，可逐条展开；通过死法锚点打开时会自动展开目标。</p>
-      {''.join(deaths_html)}
+      <p class="notice">置信度表示当前证据与推理的可靠程度，不是失败概率。预审不得理解为已经发生的失败。{death_usage}</p>
+      {zero_deaths_html}{''.join(deaths_html)}
     </section>
     <section class="content-section" id="parts"><h2>可拆零件</h2><ul class="parts-list">{parts_html}</ul></section>
     {''.join(extra_sections)}

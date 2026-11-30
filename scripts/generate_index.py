@@ -102,7 +102,7 @@ def render_index(records: list[tuple[Path, dict]]) -> str:
                     markdown_cell(status),
                     markdown_cell(data.get("领域")),
                     markdown_cell(data.get("子领域")),
-                    markdown_cell("、".join(types)),
+                    markdown_cell("、".join(types) if types else "零主死法验尸"),
                     markdown_cell(data.get("重启预算")),
                     markdown_cell(data.get("审核日期")),
                     markdown_cell(data.get("死因保质期")),

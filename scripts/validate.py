@@ -60,8 +60,20 @@ ALLOWED_TOP_FIELDS = set(REQUIRED_TOP_FIELDS) | {
     "相关节点",
     "备注",
     "结论边界",
+    "实践错误",
 }
-ALLOWED_DEATH_FIELDS = {"类型", "证据", "推理", "分析", "案例", "证据链接", "置信度", "备注"}
+ALLOWED_DEATH_FIELDS = {
+    "类型",
+    "二级死法",
+    "证据",
+    "推理",
+    "分析",
+    "案例",
+    "证据链接",
+    "置信度",
+    "备注",
+}
+ALLOWED_PRACTICE_FIELDS = {"类型", "证据", "推理", "分析", "案例", "证据链接", "置信度", "备注"}
 ALLOWED_RELATION_FIELDS = {"节点", "关系", "说明"}
 
 NORMAL_ID_RE = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
@@ -244,6 +256,81 @@ def validate_repository(root: Path) -> dict[str, object]:
     def warning(location: str, message: str) -> None:
         warnings.append(f"{location}: {message}")
 
+    def validate_evidence_entry(
+        entry: object,
+        entry_location: str,
+        *,
+        practice: bool = False,
+    ) -> list[tuple[str, str]]:
+        """Check one evidence-bearing entry without deciding editorial attribution."""
+        if not isinstance(entry, dict):
+            error(entry_location, "条目必须是映射")
+            return []
+
+        allowed_fields = ALLOWED_PRACTICE_FIELDS if practice else ALLOWED_DEATH_FIELDS
+        for field in entry:
+            if field not in allowed_fields:
+                error(entry_location, f"存在未定义字段 `{field}`")
+
+        entry_name = "实践错误" if practice else "死法"
+        entry_type = entry.get("类型")
+        if practice:
+            if not nonempty_string(entry_type):
+                error(entry_location, "实践错误类型必须是非空字符串")
+            elif entry_type.strip() in DEATH_TYPES:
+                error(entry_location, "实践错误类型不得使用一级死法枚举代替")
+        else:
+            if entry_type not in DEATH_TYPES:
+                error(entry_location, "死法类型不在分类法中")
+            if "二级死法" in entry and not nonempty_string(entry.get("二级死法")):
+                error(entry_location, "二级死法如填写则必须是非空字符串")
+
+        evidence = entry.get("证据")
+        if not nonempty_string(evidence):
+            error(entry_location, "缺少非空证据")
+            evidence = ""
+        if entry.get("置信度") not in CONFIDENCE_LEVELS:
+            error(entry_location, "置信度必须是 `高`、`中` 或 `低`")
+
+        if evidence == "创始人自我分析":
+            if not nonempty_string(entry.get("推理")) and not nonempty_string(entry.get("分析")):
+                error(entry_location, "创始人自我分析必须包含推理或分析")
+        elif not nonempty_string(entry.get("推理")):
+            error(entry_location, f"非创始人自我分析的{entry_name}必须包含推理")
+
+        links = entry.get("证据链接", [])
+        if links is None:
+            links = []
+        if not isinstance(links, list) or any(not nonempty_string(item) for item in links):
+            error(entry_location, "证据链接必须是字符串数组")
+            links = []
+
+        if len(links) > 16:
+            error(entry_location, f"单条{entry_name}的证据链接不得超过16个")
+        if len(links) > 8 and not nonempty_string(entry.get("备注")):
+            error(entry_location, f"单条{entry_name}超过8个证据链接时必须备注原因")
+        source_keys = [evidence_source_key(url) for url in links]
+        if len(source_keys) != len(set(source_keys)):
+            warning(entry_location, f"单条{entry_name}内存在重复或同源变体链接，已按同一来源计数")
+        if entry.get("置信度") == "高":
+            if len(set(source_keys)) < 2:
+                error(entry_location, "高置信度至少需要两个不同证据来源（同源变体只计一个）")
+            if evidence in PURE_INTERNAL_EVIDENCE:
+                error(entry_location, "纯内部推演不得标为高置信度")
+        if not links and ("公开" in evidence or "过往案例" in evidence):
+            error(entry_location, "声明公开案例或公开证据时必须挂证据链接")
+
+        checked_links: list[tuple[str, str]] = []
+        for url, source_key in zip(links, source_keys):
+            parsed = urlparse(url)
+            if parsed.scheme not in {"http", "https"} or not parsed.netloc:
+                error(entry_location, f"证据链接格式异常：`{url}`")
+            lowered = (parsed.path + "?" + parsed.query).lower()
+            if parsed.path.lower().endswith(".pdf") or "/download/" in lowered or "download=" in lowered:
+                error(entry_location, f"不得使用 PDF 直链或下载接口作为证据链接：`{url}`")
+            checked_links.append((url, source_key))
+        return checked_links
+
     nodes_dir = root / "nodes"
     files = sorted(nodes_dir.glob("*.yaml")) if nodes_dir.is_dir() else []
     if not files:
@@ -350,74 +437,50 @@ def validate_repository(root: Path) -> dict[str, object]:
             if expiry > add_years(review, 3) and not nonempty_string(data.get("备注")):
                 error(location, "死因保质期晚于审核日期起三年时必须在节点内备注原因")
 
+        practice_entries: list[object] = []
+        if "实践错误" in data:
+            practice = data.get("实践错误")
+            if practice == "无":
+                pass
+            elif not isinstance(practice, list) or not practice:
+                error(location, "实践错误必须是 `无` 或非空数组；不适用时可省略")
+            else:
+                practice_entries = practice
+            if data.get("档案类型") == "预审" and practice != "无":
+                error(location, "预审节点的实践错误只能省略或填 `无`，不得填写实践事件列表")
+        for index, entry in enumerate(practice_entries, start=1):
+            validate_evidence_entry(entry, f"{location} 实践错误{index}", practice=True)
+
         deaths = data.get("死法")
-        if not isinstance(deaths, list) or not deaths:
-            error(location, "死法必须是非空数组")
-            continue
+        if not isinstance(deaths, list):
+            error(location, "死法必须是数组；只有符合严格条件的验尸节点可以使用空数组")
+            deaths = []
+        elif not deaths:
+            if data.get("档案类型") != "验尸":
+                error(location, "预审的主死法列表必须非空；空主死法例外只适用于验尸")
+            else:
+                if not practice_entries:
+                    error(location, "零主死法验尸必须至少有一条有证据的实践错误")
+                if status == "死透":
+                    error(location, "零主死法验尸不得标为死透，只能为复活候选或已复活")
+                if not nonempty_string(data.get("结论边界")):
+                    error(location, "零主死法验尸必须填写结论边界，限定实施案例与点子定性之间的关系")
 
         node_links: list[str] = []
         for index, death in enumerate(deaths, start=1):
             death_location = f"{location} 死法{index}"
-            if not isinstance(death, dict):
-                error(death_location, "条目必须是映射")
-                continue
-            for field in death:
-                if field not in ALLOWED_DEATH_FIELDS:
-                    error(death_location, f"存在未定义字段 `{field}`")
-            if death.get("类型") not in DEATH_TYPES:
-                error(death_location, "死法类型不在分类法中")
-
-            evidence = death.get("证据")
-            if not nonempty_string(evidence):
-                error(death_location, "缺少非空证据")
-                evidence = ""
-            if death.get("置信度") not in CONFIDENCE_LEVELS:
-                error(death_location, "置信度必须是 `高`、`中` 或 `低`")
-
-            if evidence == "创始人自我分析":
-                if not nonempty_string(death.get("推理")) and not nonempty_string(death.get("分析")):
-                    error(death_location, "创始人自我分析必须包含推理或分析")
-            elif not nonempty_string(death.get("推理")):
-                error(death_location, "非创始人自我分析的死法必须包含推理")
-
-            links = death.get("证据链接", [])
-            if links is None:
-                links = []
-            if not isinstance(links, list) or any(not nonempty_string(item) for item in links):
-                error(death_location, "证据链接必须是字符串数组")
-                links = []
-
-            if len(links) > 16:
-                error(death_location, "单条死法的证据链接不得超过16个")
-            if len(links) > 8 and not nonempty_string(death.get("备注")):
-                error(death_location, "单条死法超过8个证据链接时必须备注原因")
-            source_keys = [evidence_source_key(url) for url in links]
-            if len(source_keys) != len(set(source_keys)):
-                warning(death_location, "单条死法内存在重复或同源变体链接，已按同一来源计数")
-            if death.get("置信度") == "高":
-                if len(set(source_keys)) < 2:
-                    error(death_location, "高置信度至少需要两个不同证据来源（同源变体只计一个）")
-                if evidence in PURE_INTERNAL_EVIDENCE:
-                    error(death_location, "纯内部推演不得标为高置信度")
-            if not links and ("公开" in evidence or "过往案例" in evidence):
-                error(death_location, "声明公开案例或公开证据时必须挂证据链接")
-
-            for url, source_key in zip(links, source_keys):
-                parsed = urlparse(url)
-                if parsed.scheme not in {"http", "https"} or not parsed.netloc:
-                    error(death_location, f"证据链接格式异常：`{url}`")
-                lowered = (parsed.path + "?" + parsed.query).lower()
-                if lowered.endswith(".pdf") or "/download/" in lowered or "download=" in lowered:
-                    error(death_location, f"不得使用 PDF 直链或下载接口作为证据链接：`{url}`")
+            checked_links = validate_evidence_entry(death, death_location)
+            for url, source_key in checked_links:
                 node_links.append(source_key)
                 node_source_keys[file].add(source_key)
                 all_links[url].append(f"{location}#{index}")
                 all_sources[source_key].append(f"{location}#{index}")
 
-        reuse_limit = len(deaths) - 2
-        for source_key, count in Counter(node_links).items():
-            if count > reuse_limit:
-                error(location, f"同源证据 `{source_key}` 复用 {count} 次，超过 n-2={reuse_limit}")
+        if deaths:
+            reuse_limit = len(deaths) - 2
+            for source_key, count in Counter(node_links).items():
+                if count > reuse_limit:
+                    error(location, f"同源证据 `{source_key}` 复用 {count} 次，超过 n-2={reuse_limit}")
 
         raw_text = file.read_text(encoding="utf-8")
         for reference in sorted(set(EVIDENCE_PATH_RE.findall(raw_text))):
@@ -647,7 +710,11 @@ def validate_repository(root: Path) -> dict[str, object]:
         "errors": errors,
         "warnings": warnings,
         "nodes": len(nodes),
-        "deaths": sum(len(data.get("死法", [])) for data in nodes.values()),
+        "deaths": sum(
+            len(data.get("死法", []))
+            for data in nodes.values()
+            if isinstance(data.get("死法", []), list)
+        ),
         "unique_links": len(all_links),
         "unique_sources": len(all_sources),
         "link_occurrences": sum(len(locations) for locations in all_links.values()),
