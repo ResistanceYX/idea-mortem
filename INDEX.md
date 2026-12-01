@@ -5,9 +5,9 @@
 
 ## 总览
 
-- 节点：56 个
-- 死法：308 条
-- 复活候选：25 个
+- 节点：58 个
+- 死法：317 条
+- 复活候选：27 个
 - 已复活：23 个
 
 ## 节点索引
@@ -70,6 +70,8 @@
 | `0054` | [跨游戏泛用AI战术指挥](nodes/0054-single-game-ai-tactical-commander_cross-game.yaml) | `single-game-ai-tactical-commander_cross-game` | 预审 | 复活候选 | 游戏 | 跨游戏指挥适配器、战术知识与验证 | 伪需求、钱算不平、巨头碾压、信任成本、条件已死、执行人限制、理论证伪 | 中 | 2026-11-28 | 2027-08-28 |
 | `0055` | [AI受控仿真反诈教学与授权演练平台](nodes/0055-controlled-anti-scam-simulation-training.yaml) | `controlled-anti-scam-simulation-training` | 预审 | 复活候选 | 网络安全 | 反诈教育、对话仿真与组织授权演练 | 伪需求、钱算不平、巨头碾压、政策风险、信任成本、条件已死、执行人限制 | 中 | 2026-11-30 | 2027-05-30 |
 | `0056` | [自主数学研究Agent](nodes/0056-autonomous-math-research-agent.yaml) | `autonomous-math-research-agent` | 预审 | 已复活 | 人工智能 | AI for Math、自动猜想与可验证数学发现 | 钱算不平、信任成本、条件已死、执行人限制 | 中 | 2026-12-01 | 2027-03-01 |
+| `0057` | [公开资料工农业数学问题需求发现Agent](nodes/0057-industry-agriculture-math-problem-discovery-agent.yaml) | `industry-agriculture-math-problem-discovery-agent` | 预审 | 复活候选 | 人工智能 | AI for Science、工业数学与农业决策需求发现 | 伪需求、钱算不平、信任成本、条件已死、执行人限制 | 中 | 2026-12-01 | 2027-03-01 |
+| `0058` | [工农业应用数学问题求解与反馈Agent](nodes/0058-industry-agriculture-math-problem-solving-feedback-agent.yaml) | `industry-agriculture-math-problem-solving-feedback-agent` | 预审 | 复活候选 | 人工智能 | AI for Math、运筹优化与应用数学人机协同 | 钱算不平、信任成本、条件已死、执行人限制 | 中 | 2026-12-01 | 2027-03-01 |
 
 ## 按死法类型统计
 
@@ -77,15 +79,15 @@
 
 | 死法类型 | 死法条数 | 涉及节点数 |
 |---|---:|---:|
-| 伪需求 | 26 | 26 |
-| 钱算不平 | 49 | 49 |
+| 伪需求 | 27 | 27 |
+| 钱算不平 | 51 | 51 |
 | 巨头碾压 | 26 | 26 |
 | 政策风险 | 31 | 31 |
 | 季节魔咒 | 3 | 3 |
 | 冷启动死锁 | 5 | 5 |
-| 信任成本 | 50 | 50 |
-| 条件已死 | 43 | 43 |
-| 执行人限制 | 49 | 49 |
+| 信任成本 | 52 | 52 |
+| 条件已死 | 45 | 45 |
+| 执行人限制 | 51 | 51 |
 | 理论证伪 | 26 | 26 |
 
 ## 按复活状态统计
@@ -93,12 +95,12 @@
 | 复活状态 | 节点数 |
 |---|---:|
 | 死透 | 8 |
-| 复活候选 | 25 |
+| 复活候选 | 27 |
 | 已复活 | 23 |
 
 ## 按档案类型统计
 
 | 档案类型 | 节点数 |
 |---|---:|
-| 预审 | 55 |
+| 预审 | 57 |
 | 验尸 | 1 |
