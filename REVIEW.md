@@ -56,7 +56,7 @@
 | `0053` | [单游戏专项AI战术指挥](nodes/0053-single-game-ai-tactical-commander.yaml) | 2026-11-28 | 2027-05-28 | 待复核 | — | — | — |
 | `0055` | [AI受控仿真反诈教学与授权演练平台](nodes/0055-controlled-anti-scam-simulation-training.yaml) | 2026-11-30 | 2027-05-30 | 待复核 | — | — | — |
 | `0010` | [AI立法意见辅助提交](nodes/0010-ai-legal-loophole-hunter_legislation-feedback.yaml) | 2026-10-30 | 2027-06-30 | 待复核 | — | — | — |
-| `0002` | [基于概率学模型的高考志愿填报服务（C端）](nodes/0002-gaokao-zhiyuan-ai.yaml) | 2026-10-28 | 2027-07-15 | 待复核 | — | — | — |
+| `0002` | [基于概率学模型的高考志愿填报服务（C端）](nodes/0002-gaokao-zhiyuan-ai.yaml) | 2026-12-02 | 2027-07-15 | 待复核 | — | — | — |
 | `0045` | [不可选块可调注释通用代码注释Agent](nodes/0045-code-comment-agent_batch.yaml) | 2026-11-25 | 2027-08-25 | 待复核 | — | — | — |
 | `0049` | [固定注释策略类比修改与合并Agent](nodes/0049-single-language_fixed_variant-composer.yaml) | 2026-11-25 | 2027-08-25 | 待复核 | — | — | — |
 | `0052` | [开源知识库索引库](nodes/0052-open-knowledge-base-project-index.yaml) | 2026-11-28 | 2027-08-28 | 待复核 | — | — | — |
