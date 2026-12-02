@@ -38,7 +38,7 @@
 | `0022` | [通用DSH跨平台自主宠物鲸插件](nodes/0022-universal-dsh-cross-platform-autonomous-pet-whale-plugin.yaml) | `universal-dsh-cross-platform-autonomous-pet-whale-plugin` | 预审 | 已复活 | 人工智能 | 跨平台角色化Agent与子代理编排 | 伪需求、钱算不平、政策风险、信任成本、条件已死、执行人限制 | 中 | 2026-11-12 | 2027-11-12 |
 | `0023` | [上市企业多源风险定时监测Agent插件](nodes/0023-listed-company-multi-source-risk-monitoring-agent.yaml) | `listed-company-multi-source-risk-monitoring-agent` | 预审 | 复活候选 | 金融科技 | 上市企业多源风险监测与证据化研究 | 钱算不平、巨头碾压、政策风险、信任成本、理论证伪 | 中 | 2026-11-13 | 2027-11-13 |
 | `0024` | [政府部门权力滥用与贪腐风险扫描反馈Agent](nodes/0024-government-power-abuse-corruption-risk-scanning-agent.yaml) | `government-power-abuse-corruption-risk-scanning-agent` | 预审 | 复活候选 | 政务科技 | 授权廉政风险审计与线索管理 | 政策风险、冷启动死锁、信任成本、执行人限制、理论证伪 | 高 | 2026-11-13 | 2027-11-13 |
-| `0025` | [大肥鱼消除计划](nodes/0025-dafeiyu-cleaner.yaml) | `dafeiyu-cleaner` | 预审 | 已复活 | 人工智能 | AI生成内容识别与个人信息过滤 | 伪需求、钱算不平、政策风险、季节魔咒、信任成本、条件已死、执行人限制 | 低 | 2026-11-13 | 2027-11-13 |
+| `0025` | [大肥鱼消除计划](nodes/0025-dafeiyu-cleaner.yaml) | `dafeiyu-cleaner` | 预审 | 已复活 | 人工智能 | AI生成内容识别与个人信息过滤 | 伪需求、钱算不平、政策风险、季节魔咒、信任成本、条件已死、执行人限制 | 低 | 2026-12-02 | 2027-03-02 |
 | `0026` | [可插卡使用蜂窝数据的平板设备](nodes/0026-cellular-tablet-device.yaml) | `cellular-tablet-device` | 预审 | 已复活 | 消费电子 | 蜂窝联网平板电脑 | 伪需求、钱算不平、巨头碾压、条件已死、执行人限制 | 高 | 2026-11-14 | 2027-11-14 |
 | `0027` | [防水防油一次性手套](nodes/0027-water-oil-resistant-disposable-gloves.yaml) | `water-oil-resistant-disposable-gloves` | 预审 | 已复活 | 食品接触用品 | 一次性防护手套 | 伪需求、钱算不平、信任成本、条件已死、执行人限制 | 高 | 2026-11-14 | 2027-11-14 |
 | `0028` | [开源建筑图纸低级风险智能检测Agent](nodes/0028-open-source-building-drawing-risk-checker-agent.yaml) | `open-source-building-drawing-risk-checker-agent` | 预审 | 已复活 | 建筑信息化 | 图纸与BIM质量检查 | 伪需求、钱算不平、信任成本、条件已死、执行人限制、理论证伪 | 中 | 2026-11-14 | 2027-11-14 |

@@ -24,11 +24,11 @@
 | 当前复核周期 | 节点数 |
 |---|---:|
 | 三个月内 | 1 |
-| 三个月 | 3 |
+| 三个月 | 4 |
 | 三至六个月 | 1 |
 | 六个月 | 8 |
 | 六至十二个月 | 6 |
-| 一年 | 32 |
+| 一年 | 31 |
 | 一年至两年 | 2 |
 | 两年 | 2 |
 | 两年至三年 | 0 |
@@ -47,6 +47,7 @@
 | `0057` | [公开资料工农业数学问题需求发现Agent](nodes/0057-industry-agriculture-math-problem-discovery-agent.yaml) | 2026-12-01 | 2027-03-01 | 待复核 | — | — | — |
 | `0058` | [工农业应用数学问题求解与反馈Agent](nodes/0058-industry-agriculture-math-problem-solving-feedback-agent.yaml) | 2026-12-01 | 2027-03-01 | 待复核 | — | — | — |
 | `0001` | [大肥鱼赛博墓地](nodes/0001-dafeiyu-cyber-cemetery.yaml) | 2026-12-02 | 2027-03-02 | 已复核 | 调整置信度、修复证据 | 2026-11-19 | 第一次到期前实质复核。维持预审、死透及四类死法；补充大肥鱼活跃期情感投入与扩散报道、B站社区规范和风控报道，<br>修正“弃养即不会缅怀”的绝对推理；季节魔咒因缺少特定热梗衰退及墓地需求直接证据，由高调整为中。<br>原有六个证据链接均可读取且仍支持各自的一般机制或历史案例；无节点专用本地附件，不存在附件缺失。<br>新证据只支持需求分层、季节依赖和平台风险，不证明赛博墓地已实现、已有持续使用或商业闭环。<br> |
+| `0025` | [大肥鱼消除计划](nodes/0025-dafeiyu-cleaner.yaml) | 2026-12-02 | 2027-03-02 | 待复核 | — | — | — |
 | `0004` | [AI联合平台](nodes/0004-ai-federation-platform.yaml) | 2026-10-30 | 2027-04-30 | 待复核 | — | — | — |
 | `0043` | [俄乌多源战线与战报溯源档案库](nodes/0043-ukraine-multisource-frontline-archive.yaml) | 2026-11-20 | 2027-05-20 | 待复核 | — | — | — |
 | `0044` | [可选块可调注释通用代码注释Agent](nodes/0044-code-comment-agent.yaml) | 2026-11-25 | 2027-05-25 | 待复核 | — | — | — |
@@ -74,7 +75,6 @@
 | `0022` | [通用DSH跨平台自主宠物鲸插件](nodes/0022-universal-dsh-cross-platform-autonomous-pet-whale-plugin.yaml) | 2026-11-12 | 2027-11-12 | 待复核 | — | — | — |
 | `0023` | [上市企业多源风险定时监测Agent插件](nodes/0023-listed-company-multi-source-risk-monitoring-agent.yaml) | 2026-11-13 | 2027-11-13 | 待复核 | — | — | — |
 | `0024` | [政府部门权力滥用与贪腐风险扫描反馈Agent](nodes/0024-government-power-abuse-corruption-risk-scanning-agent.yaml) | 2026-11-13 | 2027-11-13 | 待复核 | — | — | — |
-| `0025` | [大肥鱼消除计划](nodes/0025-dafeiyu-cleaner.yaml) | 2026-11-13 | 2027-11-13 | 待复核 | — | — | — |
 | `0026` | [可插卡使用蜂窝数据的平板设备](nodes/0026-cellular-tablet-device.yaml) | 2026-11-14 | 2027-11-14 | 待复核 | — | — | — |
 | `0027` | [防水防油一次性手套](nodes/0027-water-oil-resistant-disposable-gloves.yaml) | 2026-11-14 | 2027-11-14 | 待复核 | — | — | — |
 | `0028` | [开源建筑图纸低级风险智能检测Agent](nodes/0028-open-source-building-drawing-risk-checker-agent.yaml) | 2026-11-14 | 2027-11-14 | 待复核 | — | — | — |
