@@ -9,7 +9,7 @@ repository-code: "https://github.com/ResistanceYX/idea-mortem"
 url: "https://resistanceyx.github.io/idea-mortem/"
 license: "CC-BY-SA-4.0"
 version: "v0.2.0"
-date-released: "2026-12-03"
+date-released: "2026-12-04"
 keywords:
   - startup-failure
   - postmortem
