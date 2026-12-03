@@ -16,7 +16,7 @@ import backup_repository as backup
 
 SAMPLE_ISSUES = {
     "format_version": 1,
-    "repository": "ResistanceYX/idea-tree",
+    "repository": "ResistanceYX/ideamortem",
     "fetched_at": "2026-11-07T00:00:00Z",
     "issue_count": 1,
     "comment_count": 1,
@@ -120,7 +120,7 @@ class BackupRepositoryTests(unittest.TestCase):
             raise AssertionError(request.full_url)
 
         with patch.object(backup.urllib.request, "urlopen", fake_urlopen):
-            data = backup.fetch_issues("ResistanceYX/idea-tree")
+            data = backup.fetch_issues("ResistanceYX/ideamortem")
         self.assertEqual(data["issue_count"], 1)
         self.assertEqual(data["comment_count"], 1)
         self.assertEqual(data["issues"][0]["comments_data"][0]["body"], "comment")

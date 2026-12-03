@@ -17,6 +17,7 @@ from scripts.generate_site import (
     build_site,
     join_soft,
     load_nodes,
+    meta_description,
     parse_acknowledgements,
     parse_implementations,
     parse_prose,
@@ -32,6 +33,7 @@ from scripts.generate_site import (
     render_prose,
     render_public_excerpt_markdown,
     render_public_reserve,
+    searchable_text,
 )
 
 
@@ -52,11 +54,19 @@ class HeadMetadataParser(HTMLParser):
         self.canonicals: list[str] = []
         self.describedby: list[str] = []
         self.og: dict[str, list[str]] = {}
+        self.titles: list[str] = []
+        self.descriptions: list[str] = []
         self.json_ld: list[str] = []
         self._json_ld_open = False
+        self._title_open = False
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         attributes = dict(attrs)
+        if tag == "title":
+            self._title_open = True
+            self.titles.append("")
+        if tag == "meta" and attributes.get("name") == "description":
+            self.descriptions.append(attributes.get("content") or "")
         if tag == "link" and attributes.get("rel") == "canonical":
             self.canonicals.append(attributes.get("href") or "")
         if tag == "link" and attributes.get("rel") == "describedby":
@@ -68,10 +78,14 @@ class HeadMetadataParser(HTMLParser):
             self.json_ld.append("")
 
     def handle_data(self, data: str) -> None:
+        if self._title_open:
+            self.titles[-1] += data
         if self._json_ld_open:
             self.json_ld[-1] += data
 
     def handle_endtag(self, tag: str) -> None:
+        if tag == "title" and self._title_open:
+            self._title_open = False
         if tag == "script" and self._json_ld_open:
             self._json_ld_open = False
 
@@ -738,11 +752,11 @@ class SiteGeneratorTests(unittest.TestCase):
         self.assertIn("共 1 条储备", page_content)
         self.assertEqual(page_content.count('class="reserve-entry"'), 1)
         self.assertIn(
-            'href="https://github.com/ResistanceYX/idea-tree/blob/main/non-startup-tech/listed.yaml"',
+            'href="https://github.com/ResistanceYX/ideamortem/blob/main/non-startup-tech/listed.yaml"',
             page_content,
         )
         self.assertIn(
-            'href="https://github.com/ResistanceYX/idea-tree/blob/main/non-startup-tech/00-public_reserve.yaml"',
+            'href="https://github.com/ResistanceYX/ideamortem/blob/main/non-startup-tech/00-public_reserve.yaml"',
             page_content,
         )
         self.assertNotIn('class="reserve-id"', page_content)
@@ -1377,6 +1391,11 @@ class SiteGeneratorTests(unittest.TestCase):
                 for values in parser.og.values():
                     self.assertEqual(len(values), 1)
                 self.assertEqual(parser.og["og:url"], [expected_url])
+                self.assertEqual(len(parser.titles), 1)
+                self.assertEqual(len(parser.descriptions), 1)
+                self.assertTrue(parser.descriptions[0])
+                self.assertEqual(parser.og["og:title"], [parser.titles[0]])
+                self.assertEqual(parser.og["og:description"], [parser.descriptions[0]])
                 canonical = urlsplit(parser.canonicals[0])
                 self.assertEqual((canonical.scheme, canonical.netloc), ("https", "resistanceyx.github.io"))
                 self.assertFalse(canonical.query)
@@ -1384,6 +1403,10 @@ class SiteGeneratorTests(unittest.TestCase):
                 self.assertNotIn("og:image", parser.og, "本期不得伪造社交预览图占位")
 
                 if path == "index.html":
+                    self.assertEqual(
+                        parser.titles[0],
+                        "IdeaMortem — 创业点子的死法档案与科技树 | ResistanceYX",
+                    )
                     self.assertEqual(parser.og["og:type"], ["website"])
                     self.assertEqual(len(parser.json_ld), 1)
                     collection = json.loads(parser.json_ld[0])
@@ -1394,6 +1417,8 @@ class SiteGeneratorTests(unittest.TestCase):
                     node_id = Path(path).stem
                     source = next(root.glob(f"nodes/*-{node_id}.yaml"))
                     data = yaml.safe_load(source.read_text(encoding="utf-8"))
+                    self.assertEqual(parser.titles, [f"{data['标题']} | IdeaMortem"])
+                    self.assertEqual(parser.descriptions, [meta_description(data["一句话"])])
                     self.assertEqual(parser.og["og:type"], ["article"])
                     self.assertEqual(len(parser.json_ld), 1)
                     article = json.loads(parser.json_ld[0])
@@ -1403,13 +1428,16 @@ class SiteGeneratorTests(unittest.TestCase):
                             "@context": "https://schema.org",
                             "@type": "Article",
                             "headline": data["标题"],
-                            "description": data["一句话"],
+                            "description": meta_description(data["一句话"]),
                             "dateModified": str(data["审核日期"]),
                             "author": {"@type": "Person", "name": data["审核人"]},
+                            "publisher": {"@type": "Person", "name": "ResistanceYX"},
                         },
                     )
                     self.assertNotIn("datePublished", article)
                 else:
+                    self.assertTrue(parser.titles[0].endswith(" | IdeaMortem"))
+                    self.assertGreater(len(parser.titles[0]), len(" | IdeaMortem"))
                     self.assertEqual(parser.og["og:type"], ["website"])
                     self.assertEqual(parser.json_ld, [])
                 self.assertNotIn("FAQPage", raw)
@@ -1453,6 +1481,10 @@ class SiteGeneratorTests(unittest.TestCase):
         items = collection["mainEntity"]["itemListElement"]
 
         self.assertEqual(collection["@type"], "CollectionPage")
+        self.assertEqual(collection["name"], "IdeaMortem — 创业点子的死法档案与科技树")
+        self.assertEqual(collection["isPartOf"]["name"], "IdeaMortem")
+        self.assertEqual(collection["author"], {"@type": "Person", "name": "ResistanceYX"})
+        self.assertEqual(collection["publisher"], {"@type": "Person", "name": "ResistanceYX"})
         self.assertEqual(collection["@id"], f"{PUBLIC_SITE_URL}/#collection")
         self.assertEqual(collection["url"], f"{PUBLIC_SITE_URL}/")
         self.assertNotIn("hasPart", collection)
@@ -1511,6 +1543,9 @@ class SiteGeneratorTests(unittest.TestCase):
 
         self.assertEqual(article["headline"], data["标题"])
         self.assertEqual(article["description"], '简介multi Agent</script><script>alert("description")</script>&')
+        self.assertEqual(article["publisher"], {"@type": "Person", "name": "ResistanceYX"})
+        self.assertEqual(parser.titles, [f"{data['标题']} | IdeaMortem"])
+        self.assertEqual(parser.descriptions, [article["description"]])
         self.assertNotIn("\n", parser.og["og:description"][0])
         self.assertEqual(article["dateModified"], "2026-02-01")
         self.assertNotIn("datePublished", article)
@@ -1519,6 +1554,32 @@ class SiteGeneratorTests(unittest.TestCase):
         sitemap = (output / "sitemap.xml").read_text(encoding="utf-8")
         node_entry = sitemap.split(f"<loc>{PUBLIC_SITE_URL}/nodes/alpha.html</loc>", 1)[1].split("</url>", 1)[0]
         self.assertIn("<lastmod>2026-02-01</lastmod>", node_entry)
+
+    def test_detail_metadata_bounds_only_the_source_description(self) -> None:
+        root = self.make_repo()
+        alpha = self.add_node(root, "alpha", "甲节点")
+        data = yaml.safe_load(alpha.read_text(encoding="utf-8"))
+        data["一句话"] = "第一段" + "用于检索的真实节点摘要" * 15 + "\n第二段继续保留原始语义。"
+        alpha.write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False), encoding="utf-8")
+
+        output = self.build(root)
+        raw = (output / "nodes" / "alpha.html").read_text(encoding="utf-8")
+        parser = HeadMetadataParser()
+        parser.feed(raw)
+        expected = meta_description(data["一句话"])
+        article = json.loads(parser.json_ld[0])
+
+        self.assertEqual(len(expected), 110)
+        self.assertTrue(expected.endswith("…"))
+        self.assertNotIn("\n", expected)
+        self.assertTrue(expected[:-1] in searchable_text(data["一句话"]))
+        self.assertEqual(parser.descriptions, [expected])
+        self.assertEqual(parser.og["og:description"], [expected])
+        self.assertEqual(article["description"], expected)
+        self.assertEqual(article["headline"], data["标题"])
+        self.assertEqual(parser.titles, [f"{data['标题']} | IdeaMortem"])
+        self.assertIn(data["一句话"].splitlines()[0], raw)
+        self.assertIn("第二段继续保留原始语义。", raw)
 
     def test_sitemap_exactly_covers_public_html_and_real_content_dates(self) -> None:
         root = self.make_repo()
@@ -1545,7 +1606,7 @@ class SiteGeneratorTests(unittest.TestCase):
             location = entry.findtext("s:loc", namespaces=namespace)
             parsed = urlsplit(location)
             self.assertEqual((parsed.scheme, parsed.netloc), ("https", "resistanceyx.github.io"))
-            self.assertTrue(parsed.path.startswith("/idea-tree/"))
+            self.assertTrue(parsed.path.startswith("/ideamortem/"))
             self.assertFalse(parsed.query or parsed.fragment)
             self.assertIn(entry.findtext("s:changefreq", namespaces=namespace), allowed_frequencies)
             priority = float(entry.findtext("s:priority", namespaces=namespace))
@@ -1582,7 +1643,7 @@ class SiteGeneratorTests(unittest.TestCase):
         content = (output / "llms.txt").read_text(encoding="utf-8")
         links = re.findall(r"\[([^]]+)\]\((https://[^)]+)\)", content)
 
-        self.assertTrue(content.startswith("# idea-tree\n\n> "))
+        self.assertTrue(content.startswith("# IdeaMortem\n\n> "))
         self.assertEqual(re.findall(r"^## .+$", content, re.MULTILINE), ["## 公开站点", "## 仓库公开文档"])
         self.assertEqual(
             {label for label, _url in links},
@@ -1599,7 +1660,7 @@ class SiteGeneratorTests(unittest.TestCase):
                     target = output / (relative or "index.html")
                     self.assertTrue(target.is_file())
                 else:
-                    prefix = "/ResistanceYX/idea-tree/blob/main/"
+                    prefix = "/ResistanceYX/ideamortem/blob/main/"
                     self.assertTrue(parsed.path.startswith(prefix))
                     relative = unquote(parsed.path[len(prefix):])
                     self.assertTrue((root / relative).is_file())
