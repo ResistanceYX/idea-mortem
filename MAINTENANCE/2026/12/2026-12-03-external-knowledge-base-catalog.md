@@ -1,13 +1,13 @@
 # 外部知识库来源目录与校验触发路径维护
 
-- 状态：进行中
+- 状态：已完成
 - 开始日期：2026-12-03
-- 完成日期：未完成
+- 完成日期：2026-12-03
 - 类型：规则改造、工作流路径维护、外部来源登记
-- 关联 Issue：无；本次只登记来源，不启动候选清单或G21复核记录拆分
+- 关联 Issue：来源登记批次无；后续候选审议另见[Issue #20](https://github.com/ResistanceYX/idea-tree/issues/20)，G21复核记录拆分另见[Issue #18](https://github.com/ResistanceYX/idea-tree/issues/18)
 - 起稿云端基线：[8490d99bf6b7f287cca36151761353e67898e4b2](https://github.com/ResistanceYX/idea-tree/commit/8490d99bf6b7f287cca36151761353e67898e4b2)
-- 最终云端提交：未上传
-- 最终验证运行：未运行
+- 最终云端提交：[7540db6dca9c16ae22cbff8108dffb7307adc965](https://github.com/ResistanceYX/idea-tree/commit/7540db6dca9c16ae22cbff8108dffb7307adc965)
+- 最终验证运行：[validate 47068875522](https://github.com/ResistanceYX/idea-tree/actions/runs/47068875522)成功；[Pages 47069097691](https://github.com/ResistanceYX/idea-tree/actions/runs/47069097691)构建与部署均成功
 
 ## 1. 背景与目标
 
@@ -68,18 +68,42 @@
 
 - 现象：根README新增目录链接后，如果先单独上传README，校验会在新目录尚未存在时报告本地链接不存在。
 - 处理：交付时把新目录两份文档列为第一批，再上传README、工作流和维护日志；不通过删除有效链接规避校验。
-- 验证：最终完整工作副本的全部相对链接通过检查。实际上传后的Actions与Pages结果仍待云端复核，不在本篇预写成功。
+- 验证：最终完整工作副本的全部相对链接通过检查；实际云端运行结果见第7节，本地检查没有替代云端验收。
 
-## 6. 当前结论与边界
+## 6. 云端验收结论与边界
 
-- 本地文档、工作流和验证均已完成；由于尚未上传，状态保持“进行中”，完成日期、最终提交和运行编号留待真实云端证据补齐。
-- 首份档案是来源登记，不是对原库质量、许可证或死因结论的认可，也不是任何案例已经进入正式节点。
-- 本轮未导入候选、未创建外部候选清单Issue、未修改节点判断、未复制第三方数据库或全文。
+- 主编已完成来源目录、首份档案、README入口、validate路径和本篇起稿日志上传，两个Web上传占位文件均已删除；最终目录收尾提交为`7540db6dca9c16ae22cbff8108dffb7307adc965`。
+- 两份外部知识库文档及本篇起稿日志与本地已验证版本逐字节一致。当前根README与validate工作流还包含后续AI可见性批次的改动，这是同一文件的合理后续演进，不是本批上传差异。
+- 首份档案是来源登记，不是对原库质量、许可证或死因结论的认可，也不是任何案例已经进入正式节点。本轮没有修改节点判断，没有复制第三方数据库、XLSX、PDF或案例全文。
+- 第3节“本次没有创建候选清单Issue”是来源登记批次的历史陈述；后续已另行创建[Issue #20](https://github.com/ResistanceYX/idea-tree/issues/20)，登记固定快照45条候选。Issue开启只启动审议，不代表45条候选已入库或已完成逐条核验。
 - 22个证据警告均为既有独立工作，本轮没有为清零警告换链、删证据或调整置信度。
 - 外部知识库目录不进入正式节点统计、INDEX、REVIEW、公开JSON、科技树或公开站搜索；GitHub仓库中的登记文档本身仍属公开内容，不能写入私人材料。
 
-## 7. 后续事项
+## 7. 实际上传、占位清理与运行记录
 
-1. 主编按交付顺序上传后，重新核对最新main、validate、Pages和公开维护日志页，再补写最终提交、运行编号与完成日期。
-2. 后续新增外部知识库时，总索引与单库文档同批更新，动态状态标明核查日期；实际处理候选前另建固定范围的清单Issue。
-3. AI可见性引用锚点审订稿中的任务0、2、3、4独立评估实施，不因本轮README新增外部目录入口而视为已经完成；尤其需先修复llms.txt的分类法v1.2旧锚点，再增加已真实入库的外部目录链接。
+| 顺序 | 云端提交 | 实际操作与验收 |
+|---|---|---|
+| 1 | [142b4f94ad9bc9d86b64947e75c21beb818e08ff](https://github.com/ResistanceYX/idea-tree/commit/142b4f94ad9bc9d86b64947e75c21beb818e08ff) | 通过GitHub Web创建`EXTERNAL_KNOWLEDGE_BASES/001`占位文件，以建立新目录；该文件不是来源档案，也不属于最终内容。 |
+| 2 | [45dedc33accc34e0e1023394b5ac9a735ebe0e5c](https://github.com/ResistanceYX/idea-tree/commit/45dedc33accc34e0e1023394b5ac9a735ebe0e5c) | 上传外部知识库总索引和Failed Startups India来源档案。 |
+| 3 | [3369917f2279be6d0bc52d7662abb6835fb1d455](https://github.com/ResistanceYX/idea-tree/commit/3369917f2279be6d0bc52d7662abb6835fb1d455) | 删除`EXTERNAL_KNOWLEDGE_BASES/001`，目录只保留两份真实文档。 |
+| 4 | [09fa8b573b1024cce6da82359487c81547601919](https://github.com/ResistanceYX/idea-tree/commit/09fa8b573b1024cce6da82359487c81547601919) | 上传根README入口与职责说明；[validate 47068788395](https://github.com/ResistanceYX/idea-tree/actions/runs/47068788395)和[Pages 47068788347](https://github.com/ResistanceYX/idea-tree/actions/runs/47068788347)均成功，第5.3节预先担心的缺文件失败没有在完整上传后的该次运行中发生。 |
+| 5 | [ed8006197352da952e577e4743a3c336d9507393](https://github.com/ResistanceYX/idea-tree/commit/ed8006197352da952e577e4743a3c336d9507393) | 上传validate工作流路径维护；[validate 47068875522](https://github.com/ResistanceYX/idea-tree/actions/runs/47068875522)成功，结构校验、测试、索引与复核清单同步作业通过。 |
+| 6 | [2398669f333b49e99880a9527f7ed87d753b337e](https://github.com/ResistanceYX/idea-tree/commit/2398669f333b49e99880a9527f7ed87d753b337e) | 通过GitHub Web创建`MAINTENANCE/2026/12/001`占位文件，以建立12月维护目录；[Pages 47068999702](https://github.com/ResistanceYX/idea-tree/actions/runs/47068999702)成功。 |
+| 7 | [58e912b271fc3b13d412961103f03e50b09b00b9](https://github.com/ResistanceYX/idea-tree/commit/58e912b271fc3b13d412961103f03e50b09b00b9) | 上传本篇起稿维护日志；[Pages 47069043340](https://github.com/ResistanceYX/idea-tree/actions/runs/47069043340)成功。 |
+| 8 | [7540db6dca9c16ae22cbff8108dffb7307adc965](https://github.com/ResistanceYX/idea-tree/commit/7540db6dca9c16ae22cbff8108dffb7307adc965) | 删除`MAINTENANCE/2026/12/001`；[Pages 47069097691](https://github.com/ResistanceYX/idea-tree/actions/runs/47069097691)的“校验并生成静态站”和“部署到GitHub Pages”均成功，完成本批公开维护页部署。 |
+
+本批已保存的上述Actions运行均为成功，没有可据实补写的失败运行。两组`001`只是Web界面建目录的临时占位及清理历史，不能写成正式文档、维护事件或节点，也不能因最终删除而从提交历史中抹去。
+
+## 8. 最终云端与公开产物复核
+
+1. 云端总索引、Failed Startups India来源档案和本篇起稿日志均与本地一致；最终树中不存在两个`001`占位文件。
+2. validate工作流已在push与pull request paths中监听`EXTERNAL_IMPORT.md`和`EXTERNAL_KNOWLEDGE_BASES/**`，本批实际运行成功。后续AI可见性批次又在Pages paths中加入两个会影响llms.txt的具体入口文件，属于后续独立维护，不改写本批“Pages工作流不变”的历史范围。
+3. 公开维护页已出现“外部知识库来源目录与校验触发路径维护”事件；外部知识库正文、第三方XLSX／PDF和数据库副本未进入公开静态站节点数据或搜索内容。
+4. 后续[Issue #20](https://github.com/ResistanceYX/idea-tree/issues/20)使用固定提交`091803c58763b3a0ae529b6b0fa744de19156161`、工作簿`failed_startup_db.xlsx`及工作表`fail_startup -1`登记45条候选，保留查重、真实事件重建、独立补证、人工结论与最终去向字段；不得把原库分类、标题或汇总比例直接继承为本项目结论。
+5. 本篇第6—9节是云端验收后的收尾记录，其自身仍须由主编上传后再复核公开维护页；当前“已完成”指来源目录原定的实施、部署和验收范围，不指候选审议已经完成。
+
+## 9. 后续事项
+
+1. 后续新增外部知识库时，总索引与单库文档同批更新，动态状态标明核查日期；实际处理候选前另建或沿用边界清楚的固定范围清单Issue。
+2. Issue #20的45条候选须逐条记录查重、证据、许可／隐私、人工结论与去向；未入库项写明理由，已入库项在云端及公开站验收后回填正式节点链接，不为关闭清单而批量取号。
+3. AI可见性引用锚点任务已在后续独立批次实施并验收，详见[AI可见性维护日志](2026-12-03-ai-visibility-citation-anchors.md)；该后续事实不追溯性地扩大本批原始变更范围。

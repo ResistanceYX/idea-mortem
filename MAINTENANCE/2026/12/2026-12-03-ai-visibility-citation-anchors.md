@@ -1,13 +1,14 @@
 # AI可见性引用锚点、CITATION与首页结构化数据维护
 
-- 状态：进行中
+- 状态：已完成
 - 开始日期：2026-12-03
-- 完成日期：未完成
+- 完成日期：2026-12-03
 - 类型：代码变更、工作流路径维护、引用元数据、站点结构化数据
 - 关联 Issue：无；依据主编确认的本地《idea-tree AI可见性引用锚点执行包》审订稿实施
 - 起稿云端基线：[7540db6dca9c16ae22cbff8108dffb7307adc965](https://github.com/ResistanceYX/idea-tree/commit/7540db6dca9c16ae22cbff8108dffb7307adc965)
-- 最终云端提交：未上传
-- 最终验证运行：未运行
+- 最终云端提交：[77019d5b3207203af2a55c4b0405595279183015](https://github.com/ResistanceYX/idea-tree/commit/77019d5b3207203af2a55c4b0405595279183015)
+- 最终验证运行：[validate 47082837503](https://github.com/ResistanceYX/idea-tree/actions/runs/47082837503)成功；[Pages 47082094937](https://github.com/ResistanceYX/idea-tree/actions/runs/47082094937)构建与部署均成功
+- 可引用版本：[v0.1.0](https://github.com/ResistanceYX/idea-tree/releases/tag/v0.1.0)
 
 ## 1. 背景与目标
 
@@ -67,18 +68,38 @@
 - `CITATION.cff`当前写入`date-released: 2026-12-03`，只适用于本日实际创建v0.1.0 Release。若发布推迟，必须在发布前把该字段改为真实日期，重新运行校验，并让Tag指向包含该最终CITATION的已验证提交。
 - 本地校验只能保证文件符合本批v0.1.0约定，不能证明Release已经存在。最终还须比对Release、Tag、提交和CITATION版本／日期。
 
-## 5. 当前结论与边界
+## 5. 云端验收结论与边界
 
-- 本地实施、结构检查、完整测试、真实产物检查和浏览器回归均已完成；由于尚未上传，状态保持“进行中”，最终提交、Actions、Pages和公开站结论留待云端证据。
-- GitHub About homepage仍未设置，v0.1.0 Tag／Release仍未创建，“Cite this repository”是否出现未验收；这些不得由本地CITATION文件替代。
-- 节点判定、复活状态、置信度、死因保质期、主死法统计和既有22个证据警告均未改变。
+- 主编已完成本批文件上传、GitHub About homepage设置和v0.1.0 Release创建。九个实施文件与本地已验证版本逐字节一致；最终main为`77019d5b3207203af2a55c4b0405595279183015`，根目录CITATION.cff已真实存在。
+- 最终validate运行成功，最后一个会触发Pages的提交已完成构建与部署，公开站抽样结果符合本地产物。分批上传的中间失败保留下节，不用最终成功覆盖历史。
+- 节点判定、复活状态、置信度、死因保质期、58个正式节点、317条主死法和既有22个证据警告均未因本轮改变。
 - 本轮只改善公开发现与引用链路，不保证搜索引擎或大模型收录、排名、引用，也不将Release解释为商业闭环、外部采用或节点质量认证。
 
-## 6. 后续事项
+## 6. 实际上传、中间失败与恢复
 
-1. 主编将生成器与对应测试作为同一逻辑变更上传，避免新旧代码／测试分次提交造成中间失败；完整文件上传后核对main内容与本篇实际变更范围。
-2. 在GitHub仓库About中把homepage设为`https://resistanceyx.github.io/idea-tree/`，再读取仓库API复核字段。
-3. 等包含CITATION.cff的最终提交通过validate与Pages后，再创建v0.1.0 Tag和Release；若不在2026-12-03发布，先按真实日期修改CITATION并重新验证。
-4. Release正文只写“首个可引用版本”及执行包约定的规模口径、永久编号引用和第三方许可边界，不写未取得的DOI或收录效果。
-5. 云端复核首页与节点页JSON-LD、llms.txt现行锚点、外部文档链接、三份公开JSON、sitemap、robots、About homepage、Release／Tag指向及GitHub引用入口；界面延迟时保留文件与API证据，不伪称即时生效。
-6. 云端验收完成后补写最终提交、运行编号、完成日期和真实公开站结果，再将本篇状态改为已完成；若只完成部分范围，按实际证据标记部分完成。
+| 顺序 | 云端提交 | 实际内容 | Actions结果与处理 |
+|---|---|---|---|
+| 1 | [2ae808ed5949e1030dfa9ea0a6cc4a5caee6b5f1](https://github.com/ResistanceYX/idea-tree/commit/2ae808ed5949e1030dfa9ea0a6cc4a5caee6b5f1) | README的AI／检索器引用块 | [validate 47081522164](https://github.com/ResistanceYX/idea-tree/actions/runs/47081522164)与[Pages 47081522205](https://github.com/ResistanceYX/idea-tree/actions/runs/47081522205)均成功。 |
+| 2 | [c2d5b3774aa33109de768d00810707ac9596adbc](https://github.com/ResistanceYX/idea-tree/commit/c2d5b3774aa33109de768d00810707ac9596adbc) | validate与Pages工作流路径及CITATION校验步骤 | [validate 47081814570](https://github.com/ResistanceYX/idea-tree/actions/runs/47081814570)在“校验引用元数据”失败，因为校验器与CITATION尚未全部到位；[Pages 47081814823](https://github.com/ResistanceYX/idea-tree/actions/runs/47081814823)成功。没有通过删除校验步骤掩盖中间状态。 |
+| 3 | [61b2313f41041183cdc5c25f34eec38831c380ab](https://github.com/ResistanceYX/idea-tree/commit/61b2313f41041183cdc5c25f34eec38831c380ab) | 静态站生成器与引用元数据校验器 | [validate 47081923516](https://github.com/ResistanceYX/idea-tree/actions/runs/47081923516)和[Pages 47081923594](https://github.com/ResistanceYX/idea-tree/actions/runs/47081923594)均在“运行自动化测试”失败，Pages部署为skipped。根因是新生成器已上传而对应测试尚未上传，并非放宽测试即可解决的节点数据问题。 |
+| 4 | [e12a0b0557335ccf2b8742b3fef166d774bb197f](https://github.com/ResistanceYX/idea-tree/commit/e12a0b0557335ccf2b8742b3fef166d774bb197f) | 与生成器匹配的站点测试及引用校验测试 | [Pages 47081991689](https://github.com/ResistanceYX/idea-tree/actions/runs/47081991689)恢复成功；[validate 47081992107](https://github.com/ResistanceYX/idea-tree/actions/runs/47081992107)仍在“校验引用元数据”失败，因为CITATION.cff尚未上传。该失败与上一步测试不匹配是不同原因。 |
+| 5 | [9bdd10740b7526b3c3b926718621678e92f74ce8](https://github.com/ResistanceYX/idea-tree/commit/9bdd10740b7526b3c3b926718621678e92f74ce8) | 本篇起稿维护日志 | [Pages 47082094937](https://github.com/ResistanceYX/idea-tree/actions/runs/47082094937)的“校验并生成静态站”和“部署到GitHub Pages”均成功，公开站由此获得本批生成器与外部入口改动。 |
+| 6 | [77019d5b3207203af2a55c4b0405595279183015](https://github.com/ResistanceYX/idea-tree/commit/77019d5b3207203af2a55c4b0405595279183015) | CITATION.cff | [validate 47082837503](https://github.com/ResistanceYX/idea-tree/actions/runs/47082837503)成功，自动化测试、当前仓库校验和引用元数据校验全部通过；本提交只新增CFF，不在Pages paths中，因此未触发Pages属于既定路径行为，不是漏跑或部署失败。 |
+
+恢复过程是补齐同一生成器对应的测试，再上传CITATION.cff，让既有检查在完整文件集合上通过。中间失败没有被改写成成功，最终validate成功也不反向证明中间提交当时可用。
+
+## 7. Release、仓库入口与公开站最终验收
+
+1. GitHub仓库API的homepage已为`https://resistanceyx.github.io/idea-tree/`，仓库页面已检测到“Cite this repository”。
+2. [v0.1.0 Release](https://github.com/ResistanceYX/idea-tree/releases/tag/v0.1.0)发布时间为2026-12-03T10:11:22Z；Tag `v0.1.0`指向`77019d5b3207203af2a55c4b0405595279183015`，与CITATION中的版本及`date-released: 2026-12-03`一致。Release正文明确其只是引用锚点，不代表商业闭环、外部采用、搜索收录或节点质量认证。
+3. 公开首页有且仅有一个CollectionPage JSON-LD，`mainEntity` ItemList为58项，position连续，`dateModified`为2026-12-02；`data/nodes.json`同为58项。抽样0001与0058节点页均各有一个Article JSON-LD，未被首页改造回归影响。
+4. 公开llms.txt使用`README.md#死法分类法-v13`，包含外部知识库目录与外部候选导入规则；graph.json、search-index.json、sitemap.xml与robots.txt均可获取。公开维护页已包含本篇和外部知识库目录两篇12月起稿日志。
+5. 云端与本地逐文件比对覆盖README、CITATION、生成器、引用校验器、两类测试、两个工作流和本篇起稿日志，共九项，全部一致。
+6. 复核期间部分GitHub API请求出现未认证限流403；这没有被当作Actions失败、Release不存在或仓库异常。仓库HTML未直接检出`v0.1.0`文本时，以已成功读取的Release与Tag API为证据，没有据此否认真实Release。
+7. 上述公开站结果对应最后一个会触发Pages的提交`9bdd1074…`及其成功部署；CITATION与Release位于其后的`77019d5b…`，二者属于仓库与版本引用层，不要求公开站为CFF-only提交重新部署。
+
+## 8. 后续事项
+
+1. 本篇第5—8节是云端验收后的收尾记录；其自身及本轮特别鸣谢追加文本仍须由主编上传，再复核公开维护页与鸣谢页，不把本地收尾文件写成已经上线。
+2. 后续修改分类法标题、外部入口文档或正式节点时，继续依赖生成器和既有工作流更新发现文件；若改变CITATION版本或发布日期，必须同步校验器约定并核对新的Tag／Release。
+3. Failed Startups India的后续候选审议由[Issue #20](https://github.com/ResistanceYX/idea-tree/issues/20)独立跟踪，Issue开启、Release发布和本轮技术验收均不代表候选已入库。
