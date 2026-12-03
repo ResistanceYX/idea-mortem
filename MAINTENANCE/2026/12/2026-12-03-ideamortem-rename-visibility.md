@@ -1,0 +1,61 @@
+# IdeaMortem改名、README与公开可见性元数据维护
+
+- 状态：部分完成
+- 云端状态：本地实现与验证完成；尚未上传，云端仓库改名、Actions／Pages及新公开站均待复核
+- 开始日期：2026-12-03
+- 完成日期：2026-12-03（仅指本地工作）
+- 类型：品牌改名、仓库README、静态站元数据、引用元数据、备份默认值与回归测试
+- 起稿云端基线：[ba281fa49b658a374c41e28edd72a66f6fdd8047](https://github.com/ResistanceYX/idea-tree/commit/ba281fa49b658a374c41e28edd72a66f6fdd8047)
+- 目标仓库：[ResistanceYX/ideamortem](https://github.com/ResistanceYX/ideamortem)
+- 目标公开站：https://resistanceyx.github.io/ideamortem/
+
+## 1. 根因与实施边界
+
+主编于2026-12-02确定使用IdeaMortem。旧名idea-tree较通用，项目名、仓库slug和公开站路径需要形成稳定且一致的引用身份。本轮按“简单实现”执行：统一现行品牌与URL，修改库README和既有生成器，不新增营销字段、关键词门页、FAQPage、复杂SEO配置或排名承诺。
+
+起稿副本直接来自上述固定main，已经包含0059与0060，因此真实基线为60个正式节点、328条主死法，而非此前58节点状态。本轮不改分类法、节点格式、编辑规范或既有Release版本。
+
+## 2. 占用复核与旧名搜索基线
+
+| 日期 | 渠道与条件 | 查询／对象 | 结果与可用边界 |
+|---|---|---|---|
+| 2026-12-02 | 主编在另一对话中的实测；搜索引擎、地区、设备、是否登录及完整查询词未保留 | 旧名idea-tree；是否使用连字符精确检索未完整记录 | 主编反馈旧名结果进入第六位。因条件不全，只保留为历史线索，不作为可复现排名基线 |
+| 2026-12-03 | 本轮公开网页检索接口；具体搜索引擎未披露，未使用主编登录态 | `IdeaMortem`、`IdeaMortem startup`、`IdeaMortem 创业`等 | 未发现同名项目；只支持本轮公开占用复核，不证明商标、域名或全平台可用 |
+| 2026-12-03 | GitHub公开仓库检索及公开资源读取；未据此检查私有仓库 | `IdeaMortem`与`ResistanceYX/ideamortem` | 公开仓库检索未见同名结果，目标仓库当时为resource not found；不等于上传后仍然可用或已完成改名 |
+
+以上只记录名称占用和旧名测试条件，不把名次、收录或AI引用当成本轮验收指标。后续若重测，必须同时记录搜索引擎、完整查询词、日期、地区、设备与登录状态。
+
+## 3. 变更范围
+
+- [根README](../../../README.md)：标题改为IdeaMortem，保留一次曾用名说明；仓库、Pages、数据、sitemap、llms、关系图、维护日志、引用示例和0000元节点条款改用现行名称与新URL。自然补入“创业死法、失败死因”检索语义，不设置关键词清单。
+- [静态站生成器](../../../scripts/generate_site.py)：新增单一站名常量并更新仓库／公开站根URL；首页标题固定为`IdeaMortem — 创业点子的死法档案与科技树 | ResistanceYX`，节点及其他公开页使用`页面标题 | IdeaMortem`；`og:title`与文档标题一致。
+- 节点description继续直接来自YAML“一句话”，只合并软换行并以110字符为上限截断；普通meta description、`og:description`与Article description同源，正文仍保留完整原文。未新增YAML字段。
+- 保留最小Article JSON-LD，`headline`继续取节点标题；真实节点author与publisher均为ResistanceYX。首页CollectionPage／WebSite同步新站名及ResistanceYX署名，不引入FAQPage。
+- `llms.txt`、`sitemap.xml`和`robots.txt`仍由原生成器生成，只随站名和base URL更新；sitemap继续精确覆盖全部公开HTML，不复制私有附件、储备正文或外部知识库内容。
+- 同步[CITATION.cff](../../../CITATION.cff)、[独立校验器](../../../scripts/validate_citation.py)及测试夹具。版本仍为真实已发布的v0.1.0，日期仍为2026-12-03；未擅自创建新Release或改写旧Tag。
+- 同步实现仓登记、外部知识库目录说明、维护目录说明、SVG无障碍名称、相关脚本描述与0004中的现行项目自指。0004的判断、证据、状态和其他字段不变。
+- [备份说明](../../../BACKUP.md)与[备份脚本](../../../scripts/backup_repository.py)只把默认远程仓库改为`ResistanceYX/ideamortem`并更新显示性名称；既有`IDEA_TREE_BACKUP`卷标、`idea-tree-backups/`目录、ZIP内部旧前缀、历史快照路径和恢复示例继续保留，避免改名拆断既有恢复链。
+- 新增本篇日志，并在[澄樾鸣谢](../../../ACKNOWLEDGEMENTS/003-澄樾.md)追加第94项，明确上传尚未确认。
+
+## 4. 有意保留的历史事实
+
+既有MAINTENANCE日志、历史鸣谢文字及其当时链接不按新名重写；0059／0060中“起稿时复核idea-tree最新云端main”的备注继续保留。README仅保留一处曾用名说明，0004仅保留“原idea-tree”作为名称沿革。上述旧名不等于现行链接漏改。
+
+`_site/`只作为本地生成和浏览器验收产物，不进入上传包；GitHub Pages继续由既有工作流从源文件生成。旧仓库、旧Pages及历史Issue／Release链接是否重定向，必须在实际改名后验证，本日志不提前宣称。
+
+## 5. 本地验证结果
+
+1. 标准校验：60个正式节点、328条主死法、450个不同原始链接／归并后来源、1029次链接出现、0错误、23条既有警告；未为清零警告改证据。
+2. 全部109项单元测试通过；新增断言覆盖标题、description同源、长摘要截断、publisher、新URL及旧备份ZIP前缀兼容。CITATION独立校验通过。
+3. INDEX与REVIEW生成及`--check`通过，60节点统计一致；两次完整静态站构建逐文件一致。
+4. 实际产物审计覆盖67个公开HTML、60个节点Article和67条sitemap URL。首页、全部节点及普通公开页的title、description、canonical、OG和JSON-LD均符合上述规则；公开节点JSON仍为60项，evidence目录仅有既有公开白名单HTML。
+5. 真实Chromium桌面1440px与手机390px回归：两端无横向溢出、控制台错误、页面脚本错误或本地404；“高考”只筛出0002，“初等数学”只筛出0059；编号正倒序分别定位0001／0060；0059与0060分别显示6／5条主死法，展开／折叠正常；关系图含0059／0060，手机更多筛选默认收起且可展开。
+6. 本地通过不等于云端已经改名、上传、部署或被搜索引擎／AI引用。最终结论须以主编上传后的Actions、Pages和公开站复核为准。
+
+## 6. 主编后续操作与云端验收
+
+1. 在GitHub仓库Settings将仓库名改为`ideamortem`，再把About中的名称／简介和Website更新为IdeaMortem及`https://resistanceyx.github.io/ideamortem/`。
+2. 尽量以一次完整提交上传本批源文件，避免生成器、测试和CITATION约定在中途互相错位；不要上传本地`_site/`、浏览器截图或备份材料。
+3. 分别确认validate和Pages成功，再检查新Pages首页、至少0001／0059／0060节点、llms.txt、sitemap.xml、robots.txt及data/nodes.json。旧URL重定向只按实测记录，不作为改名成功的替代证据。
+4. v0.1.0仍是历史真实Release；本轮不要求另发版本。若未来新建Release，必须另行确定真实版本、日期、Tag目标及CITATION一致性。
+5. 新公开站确认后，才可向搜索引擎站长工具提交新sitemap或开展人工外联；这些动作均不保证收录、排名或AI引用。
