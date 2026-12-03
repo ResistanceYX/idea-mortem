@@ -28,6 +28,7 @@ from scripts.generate_site import (
     render_graph,
     render_implementations,
     render_index,
+    json_ld_script,
     render_prose,
     render_public_excerpt_markdown,
     render_public_reserve,
@@ -1382,7 +1383,14 @@ class SiteGeneratorTests(unittest.TestCase):
                 self.assertFalse(canonical.fragment)
                 self.assertNotIn("og:image", parser.og, "本期不得伪造社交预览图占位")
 
-                if path.startswith("nodes/"):
+                if path == "index.html":
+                    self.assertEqual(parser.og["og:type"], ["website"])
+                    self.assertEqual(len(parser.json_ld), 1)
+                    collection = json.loads(parser.json_ld[0])
+                    self.assertEqual(collection["@type"], "CollectionPage")
+                    self.assertEqual(collection["mainEntity"]["@type"], "ItemList")
+                    self.assertEqual(len(collection["mainEntity"]["itemListElement"]), 2)
+                elif path.startswith("nodes/"):
                     node_id = Path(path).stem
                     source = next(root.glob(f"nodes/*-{node_id}.yaml"))
                     data = yaml.safe_load(source.read_text(encoding="utf-8"))
@@ -1405,6 +1413,73 @@ class SiteGeneratorTests(unittest.TestCase):
                     self.assertEqual(parser.og["og:type"], ["website"])
                     self.assertEqual(parser.json_ld, [])
                 self.assertNotIn("FAQPage", raw)
+
+    def test_collection_json_ld_lists_only_formal_nodes_by_permanent_number(self) -> None:
+        root = self.make_repo()
+        self.add_node(root, "zeta", "编号一", number="0001")
+        self.add_node(root, "alpha", "编号二</script>&", number="0002")
+        implementations = root / "IMPLEMENTATIONS.md"
+        implementations.write_text(
+            implementations.read_text(encoding="utf-8").replace("0001-alpha", "0001-zeta"),
+            encoding="utf-8",
+        )
+        self.add_reserve(root, "non-startup-tech/reserve.yaml", title="储备不得入列")
+        self.write_reserve_whitelist(root, ["reserve.yaml"])
+        (root / "EXTERNAL_IMPORT.md").write_text("# 外部候选导入规则\n", encoding="utf-8")
+        external = root / "EXTERNAL_KNOWLEDGE_BASES"
+        external.mkdir()
+        (external / "README.md").write_text("# 外部知识库目录\n", encoding="utf-8")
+        (root / "review_records.yaml").write_text(
+            """records:
+  zeta:
+    复核状态: 已复核
+    复核结论: 维持原判
+    复核后日期: 2026-03-01
+    履历:
+      - 日期: 2026-03-01
+        档案类型: 预审
+        复活状态: 死透
+        说明: 用于验证首页真实内容日期
+""",
+            encoding="utf-8",
+        )
+
+        output = self.build(root)
+        raw = (output / "index.html").read_text(encoding="utf-8")
+        parser = HeadMetadataParser()
+        parser.feed(raw)
+        self.assertEqual(len(parser.json_ld), 1)
+        collection = json.loads(parser.json_ld[0])
+        items = collection["mainEntity"]["itemListElement"]
+
+        self.assertEqual(collection["@type"], "CollectionPage")
+        self.assertEqual(collection["@id"], f"{PUBLIC_SITE_URL}/#collection")
+        self.assertEqual(collection["url"], f"{PUBLIC_SITE_URL}/")
+        self.assertNotIn("hasPart", collection)
+        self.assertEqual(collection["dateModified"], "2026-03-01")
+        self.assertNotIn("datePublished", collection)
+        self.assertEqual([item["position"] for item in items], [1, 2])
+        self.assertEqual([item["name"] for item in items], ["编号一", "编号二</script>&"])
+        self.assertEqual(
+            [item["url"] for item in items],
+            [f"{PUBLIC_SITE_URL}/nodes/zeta.html", f"{PUBLIC_SITE_URL}/nodes/alpha.html"],
+        )
+        self.assertTrue(all(item["@type"] == "ListItem" for item in items))
+        structured_text = json.dumps(collection, ensure_ascii=False)
+        self.assertNotIn("储备不得入列", structured_text)
+        self.assertNotIn("EXTERNAL_KNOWLEDGE_BASES", structured_text)
+        self.assertNotIn("maintenance.html", structured_text)
+        self.assertNotIn("evidence/", structured_text)
+        self.assertNotIn("编号二</script>", raw)
+        self.assertIn("编号二\\u003c/script\\u003e\\u0026", raw)
+
+    def test_json_ld_script_escapes_html_and_unicode_line_separators(self) -> None:
+        script = json_ld_script({"value": "&<>\u2028\u2029</script>"})
+
+        self.assertIn("\\u0026\\u003c\\u003e\\u2028\\u2029\\u003c/script\\u003e", script)
+        self.assertNotIn("</script>", script.removeprefix('<script type="application/ld+json">').removesuffix("</script>"))
+        payload = script.removeprefix('<script type="application/ld+json">').removesuffix("</script>")
+        self.assertEqual(json.loads(payload), {"value": "&<>\u2028\u2029</script>"})
 
     def test_article_json_ld_uses_real_review_date_and_escapes_source_text(self) -> None:
         root = self.make_repo()
@@ -1528,6 +1603,46 @@ class SiteGeneratorTests(unittest.TestCase):
                     self.assertTrue(parsed.path.startswith(prefix))
                     relative = unquote(parsed.path[len(prefix):])
                     self.assertTrue((root / relative).is_file())
+
+    def test_llms_txt_tracks_taxonomy_versions_and_existing_external_documents(self) -> None:
+        root = self.make_repo()
+        self.add_node(root, "alpha", "甲节点")
+        readme = root / "README.md"
+        readme.write_text(
+            readme.read_text(encoding="utf-8").replace("## 死法分类法 v1.2", "## 死法分类法 v9.4"),
+            encoding="utf-8",
+        )
+        (root / "EXTERNAL_IMPORT.md").write_text("# 外部候选导入规则\n", encoding="utf-8")
+        external = root / "EXTERNAL_KNOWLEDGE_BASES"
+        external.mkdir()
+        external_readme = external / "README.md"
+        external_readme.write_text("# 外部知识库目录\n", encoding="utf-8")
+
+        output = self.build(root)
+        content = (output / "llms.txt").read_text(encoding="utf-8")
+        links = dict(re.findall(r"\[([^]]+)\]\((https://[^)]+)\)", content))
+
+        self.assertEqual(
+            links["死法分类法"],
+            f"{REPOSITORY_URL}/blob/main/README.md#死法分类法-v94",
+        )
+        self.assertNotIn("#死法分类法-v12", content)
+        self.assertEqual(
+            links["外部知识库目录"],
+            f"{REPOSITORY_URL}/blob/main/EXTERNAL_KNOWLEDGE_BASES/README.md",
+        )
+        self.assertEqual(links["外部候选导入规则"], f"{REPOSITORY_URL}/blob/main/EXTERNAL_IMPORT.md")
+        self.assertIn("不重新授权第三方内容", content)
+
+        (root / "EXTERNAL_IMPORT.md").unlink()
+        external_readme.unlink()
+        external.rmdir()
+        output = self.build(root)
+        content = (output / "llms.txt").read_text(encoding="utf-8")
+        labels = {label for label, _url in re.findall(r"\[([^]]+)\]\((https://[^)]+)\)", content)}
+        self.assertNotIn("外部知识库目录", labels)
+        self.assertNotIn("外部候选导入规则", labels)
+        self.assertIn("#死法分类法-v94", content)
 
     def test_maintenance_page_collects_logs_and_renders_public_markdown(self) -> None:
         root = self.make_repo()
