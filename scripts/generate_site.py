@@ -1438,7 +1438,11 @@ def render_index(
     revival_counts = Counter(text(data.get("复活状态")) for _file, data in records)
     return "\n".join(
         (
-            page_head("创业点子的死法档案", "检索创业点子的预审、验尸、死因证据与可拆零件。"),
+            page_head(
+                "创业点子的死法档案",
+                "检索创业点子的预审、验尸、死因证据与可拆零件。",
+                structured_data=collection_structured_data(records, reviews),
+            ),
             page_header(current="index"),
             f"""<main id="main-content" class="shell index-layout">
   <aside class="intro" aria-label="项目介绍与筛选">
@@ -1554,6 +1558,54 @@ def article_structured_data(data: dict, review: dict | None = None) -> dict:
     if modified:
         # 审核日期可在实质复核后更新；没有首次发布日期字段时不伪造datePublished。
         result["dateModified"] = modified
+    return result
+
+
+def collection_structured_data(
+    records: list[tuple[Path, dict]],
+    reviews: dict[str, dict] | None = None,
+) -> dict:
+    """Describe only the formal-node collection, ordered by permanent number."""
+    reviews = reviews or {}
+    ordered_records = sorted(records, key=node_sort_key)
+    items = []
+    content_dates = []
+    for position, (file, data) in enumerate(ordered_records, start=1):
+        _number, node_id = node_identity(file, data)
+        items.append(
+            {
+                "@type": "ListItem",
+                "position": position,
+                "name": searchable_text(data.get("标题", node_id)),
+                "url": public_url(f"nodes/{node_id}.html"),
+            }
+        )
+        modified = node_content_date(data, reviews.get(node_id))
+        if modified:
+            content_dates.append(modified)
+
+    result = {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "@id": public_url() + "#collection",
+        "name": "创业点子的死法档案与科技树 · idea-tree",
+        "url": public_url(),
+        "inLanguage": "zh-CN",
+        "description": "检索创业点子的预审、验尸、死因证据与可拆零件。",
+        "isPartOf": {
+            "@type": "WebSite",
+            "@id": public_url() + "#website",
+            "name": "idea-tree",
+            "url": public_url(),
+        },
+        "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "mainEntity": {
+            "@type": "ItemList",
+            "itemListElement": items,
+        },
+    }
+    if content_dates:
+        result["dateModified"] = max(content_dates)
     return result
 
 
@@ -2106,8 +2158,51 @@ def build_public_evidence(
         )
 
 
-def render_llms_txt() -> str:
-    """Curate the small public entry set defined by the llms.txt v2 proposal."""
+def github_heading_anchor(heading: str) -> str:
+    """Reproduce the GitHub slug rules needed by ordinary Unicode README headings."""
+    slug = "".join(
+        character
+        for character in heading.strip().lower()
+        if character.isalnum() or character in {" ", "_", "-"}
+    )
+    return slug.replace(" ", "-")
+
+
+def classification_readme_url(root: Path) -> str:
+    """Link to the current taxonomy heading, or safely fall back to README itself."""
+    readme_url = f"{REPOSITORY_URL}/blob/main/README.md"
+    try:
+        readme = (root / "README.md").read_text(encoding="utf-8")
+    except OSError:
+        return readme_url
+    headings = re.findall(r"^##[ \t]+(死法分类法[^\n]*)$", readme, re.MULTILINE)
+    if len(headings) != 1:
+        return readme_url
+    anchor = github_heading_anchor(headings[0])
+    return f"{readme_url}#{anchor}" if anchor else readme_url
+
+
+def render_llms_txt(root: Path) -> str:
+    """Curate public entries and never emit repository links to missing documents."""
+    documents = [
+        f"- [死法分类法]({classification_readme_url(root)}): 项目公开README中的现行分类与编辑口径。",
+    ]
+    external_catalog = root / "EXTERNAL_KNOWLEDGE_BASES" / "README.md"
+    external_import = root / "EXTERNAL_IMPORT.md"
+    if external_catalog.is_file():
+        documents.append(
+            f"- [外部知识库目录]({REPOSITORY_URL}/blob/main/EXTERNAL_KNOWLEDGE_BASES/README.md): "
+            "本项目自制的来源元数据、摘要、质量限制与审议状态；不重新授权第三方内容。"
+        )
+    if external_import.is_file():
+        documents.append(
+            f"- [外部候选导入规则]({REPOSITORY_URL}/blob/main/EXTERNAL_IMPORT.md): "
+            "外部验尸、预审与混合型知识库的候选查重、补证、人工审议和去向记录规则。"
+        )
+    documents.append(
+        f"- [复核清单]({REPOSITORY_URL}/blob/main/REVIEW.md): 由节点与人工复核记录自动生成的保质期复核清单。"
+    )
+    document_lines = "\n".join(documents)
     return f"""# idea-tree
 
 > 创业点子的死法档案与科技树：收录正式节点的预审或验尸、死因分类、公开证据、可拆零件、复活状态与复核入口；AI初稿，人类审核定案。
@@ -2123,8 +2218,7 @@ def render_llms_txt() -> str:
 
 ## 仓库公开文档
 
-- [死法分类法]({REPOSITORY_URL}/blob/main/README.md#死法分类法-v12): 项目公开README中的现行分类与编辑口径。
-- [复核清单]({REPOSITORY_URL}/blob/main/REVIEW.md): 由节点与人工复核记录自动生成的保质期复核清单。
+{document_lines}
 """
 
 
@@ -2152,6 +2246,7 @@ def render_sitemap(entries: list[dict]) -> str:
 
 
 def build_discovery_files(
+    root: Path,
     output: Path,
     records: list[tuple[Path, dict]],
     reviews: dict[str, dict],
@@ -2193,7 +2288,7 @@ def build_discovery_files(
         )
 
     (output / "sitemap.xml").write_text(render_sitemap(entries), encoding="utf-8")
-    (output / "llms.txt").write_text(render_llms_txt(), encoding="utf-8")
+    (output / "llms.txt").write_text(render_llms_txt(root), encoding="utf-8")
     (output / "robots.txt").write_text(render_robots_txt(), encoding="utf-8")
 
 
@@ -2276,7 +2371,7 @@ def build_site(root: Path, output: Path) -> int:
     shutil.copy2(assets / "site.js", output / "assets" / "site.js")
     shutil.copy2(assets / "graph.js", output / "assets" / "graph.js")
     (output / ".nojekyll").write_text("", encoding="utf-8")
-    build_discovery_files(output, records, reviews)
+    build_discovery_files(root, output, records, reviews)
     return len(records)
 
 
