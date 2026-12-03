@@ -752,11 +752,11 @@ class SiteGeneratorTests(unittest.TestCase):
         self.assertIn("共 1 条储备", page_content)
         self.assertEqual(page_content.count('class="reserve-entry"'), 1)
         self.assertIn(
-            'href="https://github.com/ResistanceYX/ideamortem/blob/main/non-startup-tech/listed.yaml"',
+            'href="https://github.com/ResistanceYX/idea-mortem/blob/main/non-startup-tech/listed.yaml"',
             page_content,
         )
         self.assertIn(
-            'href="https://github.com/ResistanceYX/ideamortem/blob/main/non-startup-tech/00-public_reserve.yaml"',
+            'href="https://github.com/ResistanceYX/idea-mortem/blob/main/non-startup-tech/00-public_reserve.yaml"',
             page_content,
         )
         self.assertNotIn('class="reserve-id"', page_content)
@@ -1606,7 +1606,7 @@ class SiteGeneratorTests(unittest.TestCase):
             location = entry.findtext("s:loc", namespaces=namespace)
             parsed = urlsplit(location)
             self.assertEqual((parsed.scheme, parsed.netloc), ("https", "resistanceyx.github.io"))
-            self.assertTrue(parsed.path.startswith("/ideamortem/"))
+            self.assertTrue(parsed.path.startswith("/idea-mortem/"))
             self.assertFalse(parsed.query or parsed.fragment)
             self.assertIn(entry.findtext("s:changefreq", namespaces=namespace), allowed_frequencies)
             priority = float(entry.findtext("s:priority", namespaces=namespace))
@@ -1660,7 +1660,7 @@ class SiteGeneratorTests(unittest.TestCase):
                     target = output / (relative or "index.html")
                     self.assertTrue(target.is_file())
                 else:
-                    prefix = "/ResistanceYX/ideamortem/blob/main/"
+                    prefix = "/ResistanceYX/idea-mortem/blob/main/"
                     self.assertTrue(parsed.path.startswith(prefix))
                     relative = unquote(parsed.path[len(prefix):])
                     self.assertTrue((root / relative).is_file())
