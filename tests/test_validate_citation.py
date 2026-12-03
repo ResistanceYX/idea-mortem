@@ -23,7 +23,7 @@ repository-code: "https://github.com/ResistanceYX/idea-mortem"
 url: "https://resistanceyx.github.io/idea-mortem/"
 license: "CC-BY-SA-4.0"
 version: "v0.2.0"
-date-released: "2026-12-03"
+date-released: "2026-12-04"
 keywords:
   - startup-failure
   - knowledge-base
@@ -49,14 +49,14 @@ class CitationValidatorTests(unittest.TestCase):
         self.assertEqual(data["url"], EXPECTED_PUBLIC_SITE)
 
     def test_unquoted_yaml_date_is_accepted_as_iso_date(self) -> None:
-        root = self.make_root(VALID_CITATION.replace('date-released: "2026-12-03"', "date-released: 2026-12-03"))
+        root = self.make_root(VALID_CITATION.replace('date-released: "2026-12-04"', "date-released: 2026-12-04"))
 
         self.assertEqual(validate_citation(root), [])
 
     def test_placeholder_and_impossible_dates_are_rejected(self) -> None:
-        for value in ("YYYY-MM-DD", "2026-02-30", "2026-12-03T10:00:00Z"):
+        for value in ("YYYY-MM-DD", "2026-02-30", "2026-12-04T10:00:00Z"):
             with self.subTest(value=value):
-                root = self.make_root(VALID_CITATION.replace('"2026-12-03"', f'"{value}"'))
+                root = self.make_root(VALID_CITATION.replace('"2026-12-04"', f'"{value}"'))
                 errors = validate_citation(root)
                 self.assertTrue(any("date-released" in error for error in errors))
 
