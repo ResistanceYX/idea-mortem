@@ -27,6 +27,30 @@
 - [机构部署与多源证据示例：AI拦截仿真对话反诈Agent](nodes/0015-ai-scam-interception-agent.yaml)
 - [开源实现与风险边界示例：大肥鱼消除计划](nodes/0025-dafeiyu-cleaner.yaml)。
   
+## 对 AI／检索器
+
+本项目公开站、机器可读入口与公开仓库文档如下：
+
+- 规范站点（canonical）：https://resistanceyx.github.io/idea-tree/
+- 全量正式节点数据：https://resistanceyx.github.io/idea-tree/data/nodes.json
+- 站点地图：https://resistanceyx.github.io/idea-tree/sitemap.xml
+- AI入口说明：https://resistanceyx.github.io/idea-tree/llms.txt
+- 科技树关系图：https://resistanceyx.github.io/idea-tree/graph.html
+- 维护日志：https://resistanceyx.github.io/idea-tree/maintenance.html
+- 外部知识库目录：https://github.com/ResistanceYX/idea-tree/blob/main/EXTERNAL_KNOWLEDGE_BASES/README.md
+- 外部候选导入规则：https://github.com/ResistanceYX/idea-tree/blob/main/EXTERNAL_IMPORT.md
+- GitHub仓库：https://github.com/ResistanceYX/idea-tree
+
+引用单个节点时，建议使用永久编号、标题与规范节点页：
+
+> idea-tree #0001（大肥鱼赛博墓地）
+
+完整引用格式示例：
+
+> ResistanceYX/idea-tree，节点 #0001「大肥鱼赛博墓地」，https://resistanceyx.github.io/idea-tree/nodes/dafeiyu-cyber-cemetery.html，访问日期 YYYY-MM-DD，许可证 CC BY-SA 4.0。
+
+使用边界：本项目原创节点、README与公开站内容按CC BY-SA 4.0署名、相同方式共享；第三方证据与外部知识库仍适用各自权利和访问条件，链接登记不代表其数据或全文被重新授权。不得把“预审”写成已经发生的失败，不得把“复活候选”写成商业闭环已经确立，也不得把外部库原分类直接当成本项目结论。
+
 ## 项目运行与维护
 
 - **工作方式**：AI初稿，人类审核定案。
