@@ -7,11 +7,13 @@ on:
       - "nodes/**"
       - "evidence/**"
       - "README.md"
+      - "CITATION.cff"
       - "EXTERNAL_IMPORT.md"
       - "EXTERNAL_KNOWLEDGE_BASES/**"
       - "ACKNOWLEDGEMENTS/**"
       - "IMPLEMENTATIONS.md"
       - "scripts/validate.py"
+      - "scripts/validate_citation.py"
       - "scripts/node_files.py"
       - "scripts/generate_index.py"
       - "scripts/generate_review.py"
@@ -25,11 +27,13 @@ on:
       - "nodes/**"
       - "evidence/**"
       - "README.md"
+      - "CITATION.cff"
       - "EXTERNAL_IMPORT.md"
       - "EXTERNAL_KNOWLEDGE_BASES/**"
       - "ACKNOWLEDGEMENTS/**"
       - "IMPLEMENTATIONS.md"
       - "scripts/validate.py"
+      - "scripts/validate_citation.py"
       - "scripts/node_files.py"
       - "scripts/generate_index.py"
       - "scripts/generate_review.py"
@@ -68,6 +72,9 @@ jobs:
 
       - name: 校验当前仓库
         run: python scripts/validate.py --root .
+
+      - name: 校验引用元数据
+        run: python scripts/validate_citation.py --root .
 
       - name: 检查 PR 索引是否同步
         if: github.event_name == 'pull_request'

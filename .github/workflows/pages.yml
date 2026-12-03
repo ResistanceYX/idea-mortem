@@ -6,6 +6,8 @@ on:
     paths:
       - "nodes/**"
       - "README.md"
+      - "EXTERNAL_IMPORT.md"
+      - "EXTERNAL_KNOWLEDGE_BASES/README.md"
       - "ACKNOWLEDGEMENTS/**"
       - "MAINTENANCE/**"
       - "IMPLEMENTATIONS.md"
@@ -21,6 +23,8 @@ on:
     paths:
       - "nodes/**"
       - "README.md"
+      - "EXTERNAL_IMPORT.md"
+      - "EXTERNAL_KNOWLEDGE_BASES/README.md"
       - "ACKNOWLEDGEMENTS/**"
       - "MAINTENANCE/**"
       - "IMPLEMENTATIONS.md"
