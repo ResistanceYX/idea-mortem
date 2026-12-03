@@ -6,8 +6,9 @@
 - 完成日期：2026-12-03（仅指本地工作）
 - 类型：品牌改名、仓库README、静态站元数据、引用元数据、备份默认值与回归测试
 - 起稿云端基线：[ba281fa49b658a374c41e28edd72a66f6fdd8047](https://github.com/ResistanceYX/idea-tree/commit/ba281fa49b658a374c41e28edd72a66f6fdd8047)
-- 目标仓库：[ResistanceYX/ideamortem](https://github.com/ResistanceYX/ideamortem)
-- 目标公开站：https://resistanceyx.github.io/ideamortem/
+- 本次slug修正云端基线：[096af81f9f07f0a911eb3fcf01f94dc0afb0d9b7](https://github.com/ResistanceYX/ideamortem/commit/096af81f9f07f0a911eb3fcf01f94dc0afb0d9b7)
+- 目标仓库：[ResistanceYX/idea-mortem](https://github.com/ResistanceYX/idea-mortem)
+- 目标公开站：https://resistanceyx.github.io/idea-mortem/
 
 ## 1. 根因与实施边界
 
@@ -22,6 +23,7 @@
 | 2026-12-02 | 主编在另一对话中的实测；搜索引擎、地区、设备、是否登录及完整查询词未保留 | 旧名idea-tree；是否使用连字符精确检索未完整记录 | 主编反馈旧名结果进入第六位。因条件不全，只保留为历史线索，不作为可复现排名基线 |
 | 2026-12-03 | 本轮公开网页检索接口；具体搜索引擎未披露，未使用主编登录态 | `IdeaMortem`、`IdeaMortem startup`、`IdeaMortem 创业`等 | 未发现同名项目；只支持本轮公开占用复核，不证明商标、域名或全平台可用 |
 | 2026-12-03 | GitHub公开仓库检索及公开资源读取；未据此检查私有仓库 | `IdeaMortem`与`ResistanceYX/ideamortem` | 公开仓库检索未见同名结果，目标仓库当时为resource not found；不等于上传后仍然可用或已完成改名 |
+| 2026-12-03 | 首次上传后再次读取GitHub公开资源；未据此检查私有仓库 | `ResistanceYX/idea-mortem`与`ResistanceYX/ideamortem` | 最终目标`idea-mortem`为resource not found；`ideamortem`已因主编首次改名与上传而存在，不能把前者的不存在误写成后者也不存在 |
 
 以上只记录名称占用和旧名测试条件，不把名次、收录或AI引用当成本轮验收指标。后续若重测，必须同时记录搜索引擎、完整查询词、日期、地区、设备与登录状态。
 
@@ -34,7 +36,7 @@
 - `llms.txt`、`sitemap.xml`和`robots.txt`仍由原生成器生成，只随站名和base URL更新；sitemap继续精确覆盖全部公开HTML，不复制私有附件、储备正文或外部知识库内容。
 - 同步[CITATION.cff](../../../CITATION.cff)、[独立校验器](../../../scripts/validate_citation.py)及测试夹具。版本仍为真实已发布的v0.1.0，日期仍为2026-12-03；未擅自创建新Release或改写旧Tag。
 - 同步实现仓登记、外部知识库目录说明、维护目录说明、SVG无障碍名称、相关脚本描述与0004中的现行项目自指。0004的判断、证据、状态和其他字段不变。
-- [备份说明](../../../BACKUP.md)与[备份脚本](../../../scripts/backup_repository.py)只把默认远程仓库改为`ResistanceYX/ideamortem`并更新显示性名称；既有`IDEA_TREE_BACKUP`卷标、`idea-tree-backups/`目录、ZIP内部旧前缀、历史快照路径和恢复示例继续保留，避免改名拆断既有恢复链。
+- [备份说明](../../../BACKUP.md)与[备份脚本](../../../scripts/backup_repository.py)只把默认远程仓库改为`ResistanceYX/idea-mortem`并更新显示性名称；既有`IDEA_TREE_BACKUP`卷标、`idea-tree-backups/`目录、ZIP内部旧前缀、历史快照路径和恢复示例继续保留，避免改名拆断既有恢复链。
 - 新增本篇日志，并在[澄樾鸣谢](../../../ACKNOWLEDGEMENTS/003-澄樾.md)追加第94项，明确上传尚未确认。
 
 ## 4. 有意保留的历史事实
@@ -54,8 +56,16 @@
 
 ## 6. 主编后续操作与云端验收
 
-1. 在GitHub仓库Settings将仓库名改为`ideamortem`，再把About中的名称／简介和Website更新为IdeaMortem及`https://resistanceyx.github.io/ideamortem/`。
+1. 在GitHub仓库Settings将仓库名改为`idea-mortem`，再把About中的名称／简介和Website更新为IdeaMortem及`https://resistanceyx.github.io/idea-mortem/`。
 2. 尽量以一次完整提交上传本批源文件，避免生成器、测试和CITATION约定在中途互相错位；不要上传本地`_site/`、浏览器截图或备份材料。
 3. 分别确认validate和Pages成功，再检查新Pages首页、至少0001／0059／0060节点、llms.txt、sitemap.xml、robots.txt及data/nodes.json。旧URL重定向只按实测记录，不作为改名成功的替代证据。
 4. v0.1.0仍是历史真实Release；本轮不要求另发版本。若未来新建Release，必须另行确定真实版本、日期、Tag目标及CITATION一致性。
 5. 新公开站确认后，才可向搜索引擎站长工具提交新sitemap或开展人工外联；这些动作均不保证收录、排名或AI引用。
+
+## 7. 首次上传后的最终slug修正
+
+- 首次19文件改名包已由主编上传，仓库暂时改为`ideamortem`，本次起稿云端main为`096af81f9f07f0a911eb3fcf01f94dc0afb0d9b7`。云端副本与本地首次验证版的源文件逐字节一致。
+- 主编随后提出`idea-mortem`。经评议，展示品牌继续保持`IdeaMortem`，仓库slug、Pages路径、备份默认远程和技术标识统一改为`idea-mortem`；这样可以保留`idea-tree → idea-mortem`的结构连续性，又不把正文品牌改成全小写连字符。
+- 本次只修改README、CITATION、站点生成器、备份脚本、CITATION校验器、三类测试、本篇日志及澄樾鸣谢，共10个文件。节点、INDEX、REVIEW、页面样式、关系图和其他现行文档不变。
+- 第2节原`ideamortem`占用记录与第94项鸣谢继续描述首次真实方案；新增本条与第95项鸣谢记录最终slug，不改写历史。日志文件名也保持首次入库名称，避免制造无意义的旧文件删除和重命名。
+- 修正后109项单元测试、60节点／328主死法校验、CITATION校验、INDEX／REVIEW检查和确定性静态站构建均重新通过；云端`idea-mortem`仓库、About、Actions／Pages与新公开地址仍待主编操作后复核。
