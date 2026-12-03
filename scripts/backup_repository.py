@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-DEFAULT_REPOSITORY = "ResistanceYX/ideamortem"
+DEFAULT_REPOSITORY = "ResistanceYX/idea-mortem"
 PAYLOAD_FILES = ("repository.bundle", "working-tree.zip", "issues.json", "ISSUES.md")
 
 
@@ -55,7 +55,7 @@ def sha256_file(path: Path) -> str:
 def api_json(url: str, token: str | None = None) -> Any:
     headers = {
         "Accept": "application/vnd.github+json",
-        "User-Agent": "ideamortem-offline-backup/1.0",
+        "User-Agent": "idea-mortem-offline-backup/1.0",
         "X-GitHub-Api-Version": "2022-11-28",
     }
     if token:
@@ -290,7 +290,7 @@ def backup_repository(
     issues: dict[str, Any] | None = None
     try:
         staging.mkdir()
-        with tempfile.TemporaryDirectory(prefix="ideamortem-backup-") as temporary:
+        with tempfile.TemporaryDirectory(prefix="idea-mortem-backup-") as temporary:
             work = Path(temporary)
             print("[1/6] 下载完整Git历史并生成Bundle和文件快照……", flush=True)
             head = create_git_snapshot(source_url, work, staging)

@@ -12,8 +12,8 @@ from pathlib import Path
 import yaml
 
 EXPECTED_VERSION = "v0.1.0"
-EXPECTED_REPOSITORY = "https://github.com/ResistanceYX/ideamortem"
-EXPECTED_PUBLIC_SITE = "https://resistanceyx.github.io/ideamortem/"
+EXPECTED_REPOSITORY = "https://github.com/ResistanceYX/idea-mortem"
+EXPECTED_PUBLIC_SITE = "https://resistanceyx.github.io/idea-mortem/"
 EXPECTED_LICENSE = "CC-BY-SA-4.0"
 
 

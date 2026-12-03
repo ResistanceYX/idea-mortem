@@ -25,8 +25,8 @@ except ModuleNotFoundError:  # Direct execution: python scripts/generate_site.py
     from node_files import node_identity, node_sort_key, parse_node_filename
 
 SITE_NAME = "IdeaMortem"
-REPOSITORY_URL = "https://github.com/ResistanceYX/ideamortem"
-PUBLIC_SITE_URL = "https://resistanceyx.github.io/ideamortem"
+REPOSITORY_URL = "https://github.com/ResistanceYX/idea-mortem"
+PUBLIC_SITE_URL = "https://resistanceyx.github.io/idea-mortem"
 DEATH_TYPES = (
     "伪需求",
     "钱算不平",
