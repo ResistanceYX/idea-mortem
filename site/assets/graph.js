@@ -519,7 +519,7 @@
       "aria-label": `科技树关系图，显示 ${visibleNodes.length} 个节点和 ${visibleEdges.length} 对关系`,
     });
     svg.append(
-      svgElement("title", {}, "idea-tree 科技树关系图"),
+      svgElement("title", {}, "IdeaMortem 科技树关系图"),
       svgElement("desc", {}, "金色实线箭头表示直接派生，青色虚线表示一般相关。所有节点另有完整文字列表。"),
     );
     const defs = svgElement("defs");
