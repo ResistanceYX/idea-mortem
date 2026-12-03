@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Create and verify an offline idea-tree backup on a removable drive."""
+"""Create and verify an offline IdeaMortem backup on a removable drive."""
 
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-DEFAULT_REPOSITORY = "ResistanceYX/idea-tree"
+DEFAULT_REPOSITORY = "ResistanceYX/ideamortem"
 PAYLOAD_FILES = ("repository.bundle", "working-tree.zip", "issues.json", "ISSUES.md")
 
 
@@ -55,7 +55,7 @@ def sha256_file(path: Path) -> str:
 def api_json(url: str, token: str | None = None) -> Any:
     headers = {
         "Accept": "application/vnd.github+json",
-        "User-Agent": "idea-tree-offline-backup/1.0",
+        "User-Agent": "ideamortem-offline-backup/1.0",
         "X-GitHub-Api-Version": "2022-11-28",
     }
     if token:
@@ -110,7 +110,7 @@ def fetch_issues(repository: str, token: str | None = None) -> dict[str, Any]:
 
 def render_issues_markdown(data: dict[str, Any]) -> str:
     lines = [
-        "# idea-tree Issues 离线档案",
+        "# IdeaMortem Issues 离线档案",
         "",
         f"- 仓库：{data['repository']}",
         f"- 获取时间：{data['fetched_at']}",
@@ -164,6 +164,7 @@ def create_git_snapshot(repository_url: str, work_dir: Path, snapshot: Path) -> 
     run_command(["git", f"--git-dir={mirror}", "bundle", "verify", str(bundle)])
     run_command([
         "git", f"--git-dir={mirror}", "archive", "--format=zip",
+        # Keep the legacy archive prefix compatible with existing snapshots and restore docs.
         f"--prefix=idea-tree/", "--output", str(snapshot / "working-tree.zip"), branch,
     ])
     return head
@@ -250,7 +251,7 @@ def restore_snapshot(snapshot: Path, output_root: Path, run_project_checks: bool
 def append_log(backup_root: Path, name: str, success: bool, details: str) -> None:
     log = backup_root / "backup-log.md"
     if not log.exists():
-        log.write_text("# idea-tree U盘备份日志\n", encoding="utf-8")
+        log.write_text("# IdeaMortem U盘备份日志\n", encoding="utf-8")
     status = "成功" if success else "失败"
     with log.open("a", encoding="utf-8") as handle:
         handle.write(f"\n## {now_iso()}｜{name}｜{status}\n\n{details}\n")
@@ -280,6 +281,7 @@ def backup_repository(
 ) -> Path:
     if not usb_root.is_dir():
         raise RuntimeError(f"U盘路径不存在或不可访问：{usb_root}")
+    # Continue the existing USB backup chain rather than inventing a parallel directory.
     backup_root = usb_root / "idea-tree-backups"
     backup_root.mkdir(parents=True, exist_ok=True)
     name, staging = allocate_snapshot(backup_root, snapshot_name)
@@ -288,7 +290,7 @@ def backup_repository(
     issues: dict[str, Any] | None = None
     try:
         staging.mkdir()
-        with tempfile.TemporaryDirectory(prefix="idea-tree-backup-") as temporary:
+        with tempfile.TemporaryDirectory(prefix="ideamortem-backup-") as temporary:
             work = Path(temporary)
             print("[1/6] 下载完整Git历史并生成Bundle和文件快照……", flush=True)
             head = create_git_snapshot(source_url, work, staging)
@@ -327,7 +329,7 @@ def backup_repository(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="将idea-tree完整备份到U盘，并实际验证可恢复性。")
+    parser = argparse.ArgumentParser(description="将IdeaMortem完整备份到U盘，并实际验证可恢复性。")
     parser.add_argument("--usb-root", type=Path, required=True, help="U盘根目录，例如Windows的E:\\")
     parser.add_argument("--repository", default=DEFAULT_REPOSITORY, help="GitHub仓库，格式为所有者/名称")
     parser.add_argument("--source-url", help=argparse.SUPPRESS)

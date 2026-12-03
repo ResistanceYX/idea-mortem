@@ -24,8 +24,9 @@ except ModuleNotFoundError:  # Direct execution: python scripts/generate_site.py
     from generate_review import load_review_records
     from node_files import node_identity, node_sort_key, parse_node_filename
 
-REPOSITORY_URL = "https://github.com/ResistanceYX/idea-tree"
-PUBLIC_SITE_URL = "https://resistanceyx.github.io/idea-tree"
+SITE_NAME = "IdeaMortem"
+REPOSITORY_URL = "https://github.com/ResistanceYX/ideamortem"
+PUBLIC_SITE_URL = "https://resistanceyx.github.io/ideamortem"
 DEATH_TYPES = (
     "伪需求",
     "钱算不平",
@@ -318,7 +319,12 @@ def page_head(
 ) -> str:
     canonical = public_url(path)
     title = searchable_text(title)
-    description = searchable_text(description)
+    description = meta_description(description)
+    document_title = (
+        f"{SITE_NAME} — 创业点子的死法档案与科技树 | ResistanceYX"
+        if path == "index.html"
+        else f"{title} | {SITE_NAME}"
+    )
     structured_data_html = json_ld_script(structured_data) if structured_data else ""
     return f"""<!doctype html>
 <html lang="zh-CN">
@@ -327,10 +333,10 @@ def page_head(
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="{escape(description)}">
   <meta name="theme-color" content="#12151c">
-  <title>{escape(title)} · idea-tree</title>
+  <title>{escape(document_title)}</title>
   <link rel="canonical" href="{escape(canonical)}">
   <link rel="describedby" href="{escape(public_url('llms.txt'))}">
-  <meta property="og:title" content="{escape(title)}">
+  <meta property="og:title" content="{escape(document_title)}">
   <meta property="og:description" content="{escape(description)}">
   <meta property="og:url" content="{escape(canonical)}">
   <meta property="og:type" content="{escape(og_type)}">
@@ -349,7 +355,7 @@ def page_header(prefix: str = "", detail: bool = False, current: str = "") -> st
     return f"""<header class="topbar">
   <div class="topbar-inner">
     <div class="brand-lockup">
-      <a class="brand" href="{prefix}index.html" aria-label="idea-tree首页">idea-tree</a>
+      <a class="brand" href="{prefix}index.html" aria-label="{SITE_NAME}首页">{SITE_NAME}</a>
       <span class="brand-divider" aria-hidden="true"></span>
       <span class="brand-slogan">每个点子，只死一次。</span>
     </div>
@@ -600,7 +606,7 @@ def render_acknowledgements(people: list[dict]) -> str:
         (
             page_head(
                 "特别鸣谢",
-                "idea-tree项目AI助手及其公开工作记录。",
+                "IdeaMortem项目AI助手及其公开工作记录。",
                 path="acknowledgements.html",
             ),
             page_header(detail=True),
@@ -722,7 +728,7 @@ def render_implementations(implementations: list[dict]) -> str:
         (
             page_head(
                 "简易实现仓库",
-                "idea-tree正式节点对应的独立实现仓库及其实现范围。",
+                "IdeaMortem正式节点对应的独立实现仓库及其实现范围。",
                 path="implementations.html",
             ),
             page_header(detail=True),
@@ -836,7 +842,7 @@ def render_public_reserve(entries: list[dict]) -> str:
         (
             page_head(
                 "非创业技术储备",
-                "idea-tree非创业技术储备的标题、一句话与GitHub原文导航。",
+                "IdeaMortem非创业技术储备的标题、一句话与GitHub原文导航。",
                 path="non-startup-tech.html",
             ),
             page_header(detail=True),
@@ -1127,7 +1133,7 @@ def render_maintenance(entries: list[dict]) -> str:
         (
             page_head(
                 "维护日志",
-                "idea-tree代码、工作流、静态站与部署维护的公开事件记录。",
+                "IdeaMortem代码、工作流、静态站与部署维护的公开事件记录。",
                 path="maintenance.html",
             ),
             page_header(detail=True),
@@ -1156,6 +1162,14 @@ def searchable_text(value: object) -> str:
     for line in text(value).strip().splitlines():
         result = join_soft(result, line)
     return result.strip()
+
+
+def meta_description(value: object, limit: int = 110) -> str:
+    """Reuse existing public prose and bound only its metadata presentation."""
+    result = searchable_text(value)
+    if len(result) <= limit:
+        return result
+    return result[: limit - 1].rstrip() + "…"
 
 
 def basic_search_text(file: Path, data: dict) -> str:
@@ -1440,7 +1454,7 @@ def render_index(
         (
             page_head(
                 "创业点子的死法档案",
-                "检索创业点子的预审、验尸、死因证据与可拆零件。",
+                "IdeaMortem：检索创业点子的预审、验尸、失败死因证据与可拆零件。",
                 structured_data=collection_structured_data(records, reviews),
             ),
             page_header(current="index"),
@@ -1548,10 +1562,14 @@ def article_structured_data(data: dict, review: dict | None = None) -> dict:
         "@context": "https://schema.org",
         "@type": "Article",
         "headline": searchable_text(data.get("标题", data.get("id", ""))),
-        "description": searchable_text(data.get("一句话")),
+        "description": meta_description(data.get("一句话")),
         "author": {
             "@type": "Person",
             "name": text(data.get("审核人")),
+        },
+        "publisher": {
+            "@type": "Person",
+            "name": "ResistanceYX",
         },
     }
     modified = node_content_date(data, review)
@@ -1588,14 +1606,16 @@ def collection_structured_data(
         "@context": "https://schema.org",
         "@type": "CollectionPage",
         "@id": public_url() + "#collection",
-        "name": "创业点子的死法档案与科技树 · idea-tree",
+        "name": f"{SITE_NAME} — 创业点子的死法档案与科技树",
         "url": public_url(),
         "inLanguage": "zh-CN",
-        "description": "检索创业点子的预审、验尸、死因证据与可拆零件。",
+        "description": "IdeaMortem：检索创业点子的预审、验尸、失败死因证据与可拆零件。",
+        "author": {"@type": "Person", "name": "ResistanceYX"},
+        "publisher": {"@type": "Person", "name": "ResistanceYX"},
         "isPartOf": {
             "@type": "WebSite",
             "@id": public_url() + "#website",
-            "name": "idea-tree",
+            "name": SITE_NAME,
             "url": public_url(),
         },
         "license": "https://creativecommons.org/licenses/by-sa/4.0/",
@@ -2203,7 +2223,7 @@ def render_llms_txt(root: Path) -> str:
         f"- [复核清单]({REPOSITORY_URL}/blob/main/REVIEW.md): 由节点与人工复核记录自动生成的保质期复核清单。"
     )
     document_lines = "\n".join(documents)
-    return f"""# idea-tree
+    return f"""# IdeaMortem
 
 > 创业点子的死法档案与科技树：收录正式节点的预审或验尸、死因分类、公开证据、可拆零件、复活状态与复核入口；AI初稿，人类审核定案。
 
@@ -2376,7 +2396,7 @@ def build_site(root: Path, output: Path) -> int:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="生成idea-tree公开静态索引站")
+    parser = argparse.ArgumentParser(description="生成IdeaMortem公开静态索引站")
     parser.add_argument("--root", type=Path, default=Path.cwd(), help="仓库根目录，默认为当前目录")
     parser.add_argument("--output", type=Path, default=None, help="输出目录，默认为仓库下的_site")
     args = parser.parse_args()

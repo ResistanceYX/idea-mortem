@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independently restore and verify an existing offline idea-tree snapshot."""
+"""Independently restore and verify an existing offline IdeaMortem snapshot."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from backup_repository import restore_snapshot
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="从U盘快照恢复idea-tree并运行验证。")
+    parser = argparse.ArgumentParser(description="从U盘快照恢复IdeaMortem并运行验证。")
     parser.add_argument("--snapshot", type=Path, required=True, help="U盘中的月份快照目录")
     parser.add_argument("--output", type=Path, required=True, help="电脑上的空目录或尚不存在的恢复目录")
     args = parser.parse_args()

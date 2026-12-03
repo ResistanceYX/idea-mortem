@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate a deterministic INDEX.md from validated idea-tree nodes."""
+"""Generate a deterministic INDEX.md from validated IdeaMortem nodes."""
 
 from __future__ import annotations
 

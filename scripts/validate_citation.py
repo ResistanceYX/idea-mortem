@@ -12,8 +12,8 @@ from pathlib import Path
 import yaml
 
 EXPECTED_VERSION = "v0.1.0"
-EXPECTED_REPOSITORY = "https://github.com/ResistanceYX/idea-tree"
-EXPECTED_PUBLIC_SITE = "https://resistanceyx.github.io/idea-tree/"
+EXPECTED_REPOSITORY = "https://github.com/ResistanceYX/ideamortem"
+EXPECTED_PUBLIC_SITE = "https://resistanceyx.github.io/ideamortem/"
 EXPECTED_LICENSE = "CC-BY-SA-4.0"
 
 
@@ -86,7 +86,7 @@ def validate_citation(root: Path) -> list[str]:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="校验 idea-tree 的 CITATION.cff")
+    parser = argparse.ArgumentParser(description="校验 IdeaMortem 的 CITATION.cff")
     parser.add_argument("--root", type=Path, default=Path.cwd(), help="仓库根目录，默认为当前目录")
     args = parser.parse_args()
     errors = validate_citation(args.root.resolve())

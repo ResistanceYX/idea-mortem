@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate idea-tree's local structure without changing editorial judgments."""
+"""Validate IdeaMortem's local structure without changing editorial judgments."""
 
 from __future__ import annotations
 
@@ -722,7 +722,7 @@ def validate_repository(root: Path) -> dict[str, object]:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="检查 idea-tree 节点结构、字段、关系和本地引用")
+    parser = argparse.ArgumentParser(description="检查 IdeaMortem 节点结构、字段、关系和本地引用")
     parser.add_argument("--root", type=Path, default=Path.cwd(), help="仓库根目录，默认为当前目录")
     args = parser.parse_args()
     result = validate_repository(args.root)
