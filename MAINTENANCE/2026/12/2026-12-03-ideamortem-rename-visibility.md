@@ -1,9 +1,9 @@
 # IdeaMortem改名、README与公开可见性元数据维护
 
-- 状态：部分完成
-- 云端状态：本地实现与验证完成；尚未上传，云端仓库改名、Actions／Pages及新公开站均待复核
+- 状态：已完成
+- 云端状态：已完成；最终仓库与公开站均使用idea-mortem，最终main及验收记录见第8节
 - 开始日期：2026-12-03
-- 完成日期：2026-12-03（仅指本地工作）
+- 完成日期：2026-12-03
 - 类型：品牌改名、仓库README、静态站元数据、引用元数据、备份默认值与回归测试
 - 起稿云端基线：[ba281fa49b658a374c41e28edd72a66f6fdd8047](https://github.com/ResistanceYX/idea-tree/commit/ba281fa49b658a374c41e28edd72a66f6fdd8047)
 - 本次slug修正云端基线：[096af81f9f07f0a911eb3fcf01f94dc0afb0d9b7](https://github.com/ResistanceYX/ideamortem/commit/096af81f9f07f0a911eb3fcf01f94dc0afb0d9b7)
@@ -68,4 +68,12 @@
 - 主编随后提出`idea-mortem`。经评议，展示品牌继续保持`IdeaMortem`，仓库slug、Pages路径、备份默认远程和技术标识统一改为`idea-mortem`；这样可以保留`idea-tree → idea-mortem`的结构连续性，又不把正文品牌改成全小写连字符。
 - 本次只修改README、CITATION、站点生成器、备份脚本、CITATION校验器、三类测试、本篇日志及澄樾鸣谢，共10个文件。节点、INDEX、REVIEW、页面样式、关系图和其他现行文档不变。
 - 第2节原`ideamortem`占用记录与第94项鸣谢继续描述首次真实方案；新增本条与第95项鸣谢记录最终slug，不改写历史。日志文件名也保持首次入库名称，避免制造无意义的旧文件删除和重命名。
-- 修正后109项单元测试、60节点／328主死法校验、CITATION校验、INDEX／REVIEW检查和确定性静态站构建均重新通过；云端`idea-mortem`仓库、About、Actions／Pages与新公开地址仍待主编操作后复核。
+- 修正后109项单元测试、60节点／328主死法校验、CITATION校验、INDEX／REVIEW检查和确定性静态站构建均重新通过；云端复核结果见第8节。
+
+## 8. 最终slug云端验收收尾
+
+- 主编已完成仓库再次改名、About更新与10文件slug修正包上传。最终云端main为[0933a5c5257f72e8dccd20c62857d731e1f53cef](https://github.com/ResistanceYX/idea-mortem/commit/0933a5c5257f72e8dccd20c62857d731e1f53cef)，其源文件与本地最终slug验证版逐字节一致，无新增缺失或内容漂移。
+- 最终[validate 47141268861](https://github.com/ResistanceYX/idea-mortem/actions/runs/47141268861)与[Pages 47141268631](https://github.com/ResistanceYX/idea-mortem/actions/runs/47141268631)均成功。
+- 新公开首页返回200，标题为`IdeaMortem — 创业点子的死法档案与科技树 | ResistanceYX`，canonical使用新根地址；llms.txt首行为`# IdeaMortem`；sitemap含67条且全部使用`/idea-mortem/`；公开data/nodes.json为60项。
+- 分批上传的中间状态不被最终成功抹掉：[validate 47140811737](https://github.com/ResistanceYX/idea-mortem/actions/runs/47140811737)在校验引用元数据失败；[validate 47140906199](https://github.com/ResistanceYX/idea-mortem/actions/runs/47140906199)与[Pages 47140905998](https://github.com/ResistanceYX/idea-mortem/actions/runs/47140905998)在自动化测试失败，后者部署为skipped。最终成功只证明最终提交状态，不回写这些历史结果。
+- v0.1.0 Tag仍指向`77019d5b3207203af2a55c4b0405595279183015`，保持idea-tree历史快照；新v0.2.0由[单独发布日志](2026-12-03-v020-release.md)记录，不与本节既有事实混写。
