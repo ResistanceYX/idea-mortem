@@ -22,7 +22,7 @@ authors:
 repository-code: "https://github.com/ResistanceYX/idea-mortem"
 url: "https://resistanceyx.github.io/idea-mortem/"
 license: "CC-BY-SA-4.0"
-version: "v0.1.0"
+version: "v0.2.0"
 date-released: "2026-12-03"
 keywords:
   - startup-failure
@@ -62,7 +62,7 @@ class CitationValidatorTests(unittest.TestCase):
 
     def test_release_version_and_public_urls_cannot_drift(self) -> None:
         content = (
-            VALID_CITATION.replace('version: "v0.1.0"', 'version: "v0.1.1"')
+            VALID_CITATION.replace(f'version: "{EXPECTED_VERSION}"', 'version: "v0.2.1"')
             .replace(EXPECTED_REPOSITORY, "https://example.com/wrong-repo")
             .replace(EXPECTED_PUBLIC_SITE, "https://example.com/wrong-site")
         )
