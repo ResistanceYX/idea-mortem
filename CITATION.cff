@@ -1,12 +1,12 @@
 cff-version: 1.2.0
-message: "If you use idea-tree, please cite it as below."
+message: "If you use IdeaMortem, please cite it as below."
 type: dataset
-title: "idea-tree: 创业点子的死法档案与科技树"
+title: "IdeaMortem: 创业点子的死法档案与科技树"
 abstract: "A public archive of startup idea failure modes, evidence, reusable parts, resurrection status, and a derived tech tree."
 authors:
   - name: "ResistanceYX"
-repository-code: "https://github.com/ResistanceYX/idea-tree"
-url: "https://resistanceyx.github.io/idea-tree/"
+repository-code: "https://github.com/ResistanceYX/ideamortem"
+url: "https://resistanceyx.github.io/ideamortem/"
 license: "CC-BY-SA-4.0"
 version: "v0.1.0"
 date-released: "2026-12-03"

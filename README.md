@@ -1,8 +1,10 @@
-# idea-tree
+# IdeaMortem
 
 > 每个点子只死一次，但死因可以被检索一万次。
 
-这里是一座创业点子的死法档案与科技树。每个节点记录：点子一句话、死因分类、证据链接、可拆零件、死因保质期。
+**曾用名**：`idea-tree`。项目现名与仓库slug统一为IdeaMortem／ideamortem，既有节点永久编号不变。
+
+这里是一座创业点子的死法档案与科技树，可按创业死法、失败死因、证据和可拆零件检索。每个节点记录：点子一句话、死因分类、证据链接、可拆零件、死因保质期。
 
 **适合谁**：
 - 正在进行创业点子验证、点子评估或项目复盘的人，以及寻找失败案例、创业避坑经验和可复用零件的团队。
@@ -31,23 +33,23 @@
 
 本项目公开站、机器可读入口与公开仓库文档如下：
 
-- 规范站点（canonical）：https://resistanceyx.github.io/idea-tree/
-- 全量正式节点数据：https://resistanceyx.github.io/idea-tree/data/nodes.json
-- 站点地图：https://resistanceyx.github.io/idea-tree/sitemap.xml
-- AI入口说明：https://resistanceyx.github.io/idea-tree/llms.txt
-- 科技树关系图：https://resistanceyx.github.io/idea-tree/graph.html
-- 维护日志：https://resistanceyx.github.io/idea-tree/maintenance.html
-- 外部知识库目录：https://github.com/ResistanceYX/idea-tree/blob/main/EXTERNAL_KNOWLEDGE_BASES/README.md
-- 外部候选导入规则：https://github.com/ResistanceYX/idea-tree/blob/main/EXTERNAL_IMPORT.md
-- GitHub仓库：https://github.com/ResistanceYX/idea-tree
+- 规范站点（canonical）：https://resistanceyx.github.io/ideamortem/
+- 全量正式节点数据：https://resistanceyx.github.io/ideamortem/data/nodes.json
+- 站点地图：https://resistanceyx.github.io/ideamortem/sitemap.xml
+- AI入口说明：https://resistanceyx.github.io/ideamortem/llms.txt
+- 科技树关系图：https://resistanceyx.github.io/ideamortem/graph.html
+- 维护日志：https://resistanceyx.github.io/ideamortem/maintenance.html
+- 外部知识库目录：https://github.com/ResistanceYX/ideamortem/blob/main/EXTERNAL_KNOWLEDGE_BASES/README.md
+- 外部候选导入规则：https://github.com/ResistanceYX/ideamortem/blob/main/EXTERNAL_IMPORT.md
+- GitHub仓库：https://github.com/ResistanceYX/ideamortem
 
 引用单个节点时，建议使用永久编号、标题与规范节点页：
 
-> idea-tree #0001（大肥鱼赛博墓地）
+> IdeaMortem #0001（大肥鱼赛博墓地）
 
 完整引用格式示例：
 
-> ResistanceYX/idea-tree，节点 #0001「大肥鱼赛博墓地」，https://resistanceyx.github.io/idea-tree/nodes/dafeiyu-cyber-cemetery.html，访问日期 YYYY-MM-DD，许可证 CC BY-SA 4.0。
+> ResistanceYX/ideamortem，节点 #0001「大肥鱼赛博墓地」，https://resistanceyx.github.io/ideamortem/nodes/dafeiyu-cyber-cemetery.html，访问日期 YYYY-MM-DD，许可证 CC BY-SA 4.0。
 
 使用边界：本项目原创节点、README与公开站内容按CC BY-SA 4.0署名、相同方式共享；第三方证据与外部知识库仍适用各自权利和访问条件，链接登记不代表其数据或全文被重新授权。不得把“预审”写成已经发生的失败，不得把“复活候选”写成商业闭环已经确立，也不得把外部库原分类直接当成本项目结论。
 
@@ -55,9 +57,9 @@
 
 - **工作方式**：AI初稿，人类审核定案。
 - **全量索引**：[INDEX.md](INDEX.md)（由节点自动生成的检索目录与死因统计，请勿手工维护节点数据）。
-- **公开静态索引站**：[idea-tree 静态站](https://resistanceyx.github.io/idea-tree/)（由 `nodes/*.yaml` 自动生成，支持检索、组合筛选与单节点档案页；通过
+- **公开静态索引站**：[IdeaMortem 静态站](https://resistanceyx.github.io/ideamortem/)（由 `nodes/*.yaml` 自动生成，支持检索、组合筛选与单节点档案页；通过
   GitHub Pages 工作流更新）。
-- **科技树关系图**：[科技树页](https://resistanceyx.github.io/idea-tree/graph.html)（由正式节点的“相关节点”双端声明自动派生；`graph.html` 与
+- **科技树关系图**：[科技树页](https://resistanceyx.github.io/ideamortem/graph.html)（由正式节点的“相关节点”双端声明自动派生；`graph.html` 与
    `data/graph.json`均由生成器维护。直接派生显示方向，一般相关不显示方向，孤立节点保留在完整列表与可选图形分组中；不按id形态、标题或抽象相似性推断关系）。
 - **简易实现仓库**：[IMPLEMENTATIONS.md](IMPLEMENTATIONS.md)（登记与正式节点对应的独立实现仓库及其实现范围；仓库名统一使用节点带编号文件名主体`<编号>-<id>`，
   登记不代表节点目标已完整实现）。
@@ -65,7 +67,7 @@
   只保存必要元数据与自制摘要，登记不等于启动导入、认可原库结论或形成正式节点）。
 - **离线备份与恢复**：[BACKUP.md](BACKUP.md)（月度U盘备份的范围、执行记录与恢复方法）。
 - **维护事件日志**：[MAINTENANCE/README.md](MAINTENANCE/README.md)（按年月归档代码、工作流、静态站与部署维护的目标、流程、故障根因和验证边界；
-  按一次完整维护事件合并记录，不逐 `commit` 抄写；[公开维护日志页](https://resistanceyx.github.io/idea-tree/maintenance.html)由事件日志自动生成并随 Pages 工作流同步）。
+  按一次完整维护事件合并记录，不逐 `commit` 抄写；[公开维护日志页](https://resistanceyx.github.io/ideamortem/maintenance.html)由事件日志自动生成并随 Pages 工作流同步）。
 - **死因保质期复核**：[REVIEW.md](REVIEW.md)（由节点与人工复核记录自动生成；新节点自动进入待复核清单，复核结论写入[review_records.yaml](review_records.yaml)，
   请勿手工编辑表格）。
 - **决策时段建议**：涉及判断性的修改（复活状态、置信度、分类法变动），尽量避免在凌晨0点至5点定案，可等次日清醒后斟酌执行。
@@ -142,7 +144,7 @@
 - 开源实现与风险边界示例：[大肥鱼消除计划](nodes/0025-dafeiyu-cleaner.yaml)
   
 格式：
-- 编号: 正式节点必填的永久档案序号，值必须为带引号的四位十进制字符串，如"0001"；普通节点从"0001"开始，"0000"永久保留给未来的idea-tree元节点。
+- 编号: 正式节点必填的永久档案序号，值必须为带引号的四位十进制字符串，如"0001"；普通节点从"0001"开始，"0000"永久保留给未来的IdeaMortem元节点。
   未上传的本地工作稿可暂不填写，但不得自行补号、占位或预约号码
 - id: 全小写、全局唯一。普通节点仅使用英文、数字和连字符；直接派生节点可以在各层母题id与子题短名之间使用下划线，下划线仅用于表示派生层级，不得用于普通命名。
   直接派生节点还须遵守下文“母题前缀规则”
@@ -306,7 +308,7 @@
 - **同批顺序**：同一提交内的节点顺序由主编依据原始上传清单或本人确认确定，不得按文件名、标题、id或INDEX顺序伪造；并行PR以实际进入`main`的先后为准，后合并者须重
   新复核编号。
 - **独立取号与储备区**：直接派生节点独立取得普通编号，不使用`0001.1`等层级编号。`non-startup-tech/`不参与编号，储备档案首次正式进入`nodes/`时才按当时顺序取号。
-- **`0000`保留**：`0000`永久保留给未来的idea-tree元节点；当前只保留号码，不创建空壳YAML，不计入节点统计，不进入INDEX、REVIEW、静态站或公开JSON，也不触发阶段阈
+- **`0000`保留**：`0000`永久保留给未来的IdeaMortem元节点；当前只保留号码，不创建空壳YAML，不计入节点统计，不进入INDEX、REVIEW、静态站或公开JSON，也不触发阶段阈
   值。未来真正起草元节点时另行确认其结构与统计口径。
 - **工作稿**：未上传工作稿可以暂不填写`编号`，不得以候选号占位、锁号或预约号；正式上传前由主编按当时云端分配记录和本批顺序确定号码。
   
@@ -370,4 +372,4 @@
 
 ## 特别鸣谢
 
-完整记录已按助手拆分至 [ACKNOWLEDGEMENTS/README.md](ACKNOWLEDGEMENTS/README.md)，公开展示见[特别鸣谢页](https://resistanceyx.github.io/idea-tree/acknowledgements.html)。
+完整记录已按助手拆分至 [ACKNOWLEDGEMENTS/README.md](ACKNOWLEDGEMENTS/README.md)，公开展示见[特别鸣谢页](https://resistanceyx.github.io/ideamortem/acknowledgements.html)。
