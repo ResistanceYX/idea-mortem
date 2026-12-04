@@ -112,8 +112,9 @@ def render_index(records: list[tuple[Path, dict]]) -> str:
         )
 
     lines = [
-        "# 点子索引与死因统计",
+        "# IdeaMortem（因树预衡）点子索引与死因统计",
         "",
+        "> 因树预衡，简称“因树”，英文品牌为 IdeaMortem；本索引覆盖 pre-mortem archive（事前预审档案）与真实验尸档案，两类记录不混写。",
         "> 本文件由 `scripts/generate_index.py` 根据 `nodes/*.yaml` 自动生成，请勿手工维护其中的节点数据。",
         "> 同一批节点重复生成的内容一致；修改节点后应重新生成本文件。",
         "",

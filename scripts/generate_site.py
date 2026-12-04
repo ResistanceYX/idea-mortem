@@ -25,6 +25,13 @@ except ModuleNotFoundError:  # Direct execution: python scripts/generate_site.py
     from node_files import node_identity, node_sort_key, parse_node_filename
 
 SITE_NAME = "IdeaMortem"
+SITE_NAME_ZH = "因树预衡"
+SITE_SHORT_NAME_ZH = "因树"
+SITE_DISPLAY_NAME = f"{SITE_NAME}（{SITE_NAME_ZH}）"
+HOME_DESCRIPTION = (
+    f"{SITE_DISPLAY_NAME}，简称“{SITE_SHORT_NAME_ZH}”：pre-mortem archive 与真实验尸索引，"
+    "检索创业点子的预审、验尸、失败死因证据与可拆零件。"
+)
 REPOSITORY_URL = "https://github.com/ResistanceYX/idea-mortem"
 PUBLIC_SITE_URL = "https://resistanceyx.github.io/idea-mortem"
 DEATH_TYPES = (
@@ -321,7 +328,7 @@ def page_head(
     title = searchable_text(title)
     description = meta_description(description)
     document_title = (
-        f"{SITE_NAME} — 创业点子的死法档案与科技树 | ResistanceYX"
+        f"{SITE_DISPLAY_NAME} — 创业点子的死法档案与科技树 | ResistanceYX"
         if path == "index.html"
         else f"{title} | {SITE_NAME}"
     )
@@ -355,9 +362,9 @@ def page_header(prefix: str = "", detail: bool = False, current: str = "") -> st
     return f"""<header class="topbar">
   <div class="topbar-inner">
     <div class="brand-lockup">
-      <a class="brand" href="{prefix}index.html" aria-label="{SITE_NAME}首页">{SITE_NAME}</a>
+      <a class="brand" href="{prefix}index.html" aria-label="{SITE_DISPLAY_NAME}首页">{SITE_NAME}</a>
       <span class="brand-divider" aria-hidden="true"></span>
-      <span class="brand-slogan">每个点子，只死一次。</span>
+      <span class="brand-slogan">{SITE_SHORT_NAME_ZH} · 每个点子，只死一次。</span>
     </div>
     <nav class="topnav" aria-label="主导航">
       <a href="{prefix}index.html"{index_current}>{index_label}</a>
@@ -1454,16 +1461,16 @@ def render_index(
         (
             page_head(
                 "创业点子的死法档案",
-                "IdeaMortem：检索创业点子的预审、验尸、失败死因证据与可拆零件。",
+                HOME_DESCRIPTION,
                 structured_data=collection_structured_data(records, reviews),
             ),
             page_header(current="index"),
             f"""<main id="main-content" class="shell index-layout">
   <aside class="intro" aria-label="项目介绍与筛选">
     <div class="intro-overview">
-    <p class="kicker">Failure archive / evidence index</p>
-    <h1 class="archive-title">死法档案</h1>
-    <p class="lede">死因可以被检索一万次。这里收录事前预审、真实验尸、公开证据、可拆零件与复活状态。</p>
+    <p class="kicker">Pre-mortem archive / post-mortem evidence index</p>
+    <h1 class="archive-title">因树预衡</h1>
+    <p class="lede">IdeaMortem（简称“因树”）的死法档案与科技树：死因可以被检索一万次。这里收录事前预审、真实验尸、公开证据、可拆零件与复活状态。</p>
     <p class="definition">“预审”是基于证据与推演的事前判断；“验尸”来自真实实施、停止、失败或转向记录。二者不混写。</p>
     <div class="stats" aria-label="节点、死法与档案类型统计">
       <div class="stat"><strong>{len(records)}</strong><span>正式节点</span></div>
@@ -1606,16 +1613,17 @@ def collection_structured_data(
         "@context": "https://schema.org",
         "@type": "CollectionPage",
         "@id": public_url() + "#collection",
-        "name": f"{SITE_NAME} — 创业点子的死法档案与科技树",
+        "name": f"{SITE_DISPLAY_NAME} — 创业点子的死法档案与科技树",
         "url": public_url(),
         "inLanguage": "zh-CN",
-        "description": "IdeaMortem：检索创业点子的预审、验尸、失败死因证据与可拆零件。",
+        "description": HOME_DESCRIPTION,
         "author": {"@type": "Person", "name": "ResistanceYX"},
         "publisher": {"@type": "Person", "name": "ResistanceYX"},
         "isPartOf": {
             "@type": "WebSite",
             "@id": public_url() + "#website",
-            "name": SITE_NAME,
+            "name": SITE_DISPLAY_NAME,
+            "alternateName": SITE_SHORT_NAME_ZH,
             "url": public_url(),
         },
         "license": "https://creativecommons.org/licenses/by-sa/4.0/",
@@ -2223,9 +2231,9 @@ def render_llms_txt(root: Path) -> str:
         f"- [复核清单]({REPOSITORY_URL}/blob/main/REVIEW.md): 由节点与人工复核记录自动生成的保质期复核清单。"
     )
     document_lines = "\n".join(documents)
-    return f"""# IdeaMortem
+    return f"""# IdeaMortem（因树预衡）
 
-> 创业点子的死法档案与科技树：收录正式节点的预审或验尸、死因分类、公开证据、可拆零件、复活状态与复核入口；AI初稿，人类审核定案。
+> 中文全名“因树预衡”，简称“因树”；英文品牌为IdeaMortem。创业点子的死法档案与科技树：收录正式节点的预审或验尸、死因分类、公开证据、可拆零件、复活状态与复核入口；AI初稿，人类审核定案。
 
 正式节点与非创业技术储备分开管理。本站内容是带不确定性的档案与可孵化项目种子，不把预审写成已经发生的失败，也不把复活候选写成商业闭环已经确立。
 
