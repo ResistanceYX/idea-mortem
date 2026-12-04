@@ -312,7 +312,7 @@ class SiteGeneratorTests(unittest.TestCase):
 
         content = render_index(load_nodes(root))
 
-        self.assertIn('<span class="brand-slogan">每个点子，只死一次。</span>', content)
+        self.assertIn('<span class="brand-slogan">因树 · 每个点子，只死一次。</span>', content)
         self.assertIn('href="index.html" aria-current="page"', content)
         self.assertIn('id="sort-control" hidden', content)
         self.assertIn('<select id="record-sort">', content)
@@ -323,7 +323,7 @@ class SiteGeneratorTests(unittest.TestCase):
         self.assertIn('data-number="0001"', content)
         self.assertIn('data-expiry="2028-01-01"', content)
         self.assertIn('搜索和筛选只隐藏节点，不改变所选顺序。', content)
-        self.assertIn('<h1 class="archive-title">死法档案</h1>', content)
+        self.assertIn('<h1 class="archive-title">因树预衡</h1>', content)
         self.assertNotIn('<h1>每个点子', content)
         self.assertEqual(content.count('1（50.0%）'), 2)
         self.assertIn('<span>正式节点</span>', content)
@@ -1366,6 +1366,29 @@ class SiteGeneratorTests(unittest.TestCase):
         self.assertIn("&lt;img src=x onerror=&quot;alert(1)&quot;&gt;", content)
         self.assertIn("同源&lt;script&gt;", content)
 
+    def test_home_exposes_chinese_brand_and_pre_mortem_archive_naturally(self) -> None:
+        root = self.make_repo()
+        self.add_node(root, "alpha", "甲节点")
+
+        output = self.build(root)
+        raw = (output / "index.html").read_text(encoding="utf-8")
+        parser = HeadMetadataParser()
+        parser.feed(raw)
+        collection = json.loads(parser.json_ld[0])
+        expected_description = (
+            "IdeaMortem（因树预衡），简称“因树”：pre-mortem archive 与真实验尸索引，"
+            "检索创业点子的预审、验尸、失败死因证据与可拆零件。"
+        )
+
+        self.assertIn('<p class="kicker">Pre-mortem archive / post-mortem evidence index</p>', raw)
+        self.assertEqual(raw.count('class="kicker">Pre-mortem archive'), 1)
+        self.assertIn('<h1 class="archive-title">因树预衡</h1>', raw)
+        self.assertIn("IdeaMortem（简称“因树”）的死法档案与科技树", raw)
+        self.assertIn('<span class="brand-slogan">因树 · 每个点子，只死一次。</span>', raw)
+        self.assertEqual(parser.descriptions, [expected_description])
+        self.assertEqual(collection["description"], expected_description)
+        self.assertEqual(collection["isPartOf"]["alternateName"], "因树")
+
     def test_head_metadata_covers_every_public_html_page(self) -> None:
         root = self.make_repo()
         self.add_node(root, "alpha", "甲节点")
@@ -1405,7 +1428,7 @@ class SiteGeneratorTests(unittest.TestCase):
                 if path == "index.html":
                     self.assertEqual(
                         parser.titles[0],
-                        "IdeaMortem — 创业点子的死法档案与科技树 | ResistanceYX",
+                        "IdeaMortem（因树预衡） — 创业点子的死法档案与科技树 | ResistanceYX",
                     )
                     self.assertEqual(parser.og["og:type"], ["website"])
                     self.assertEqual(len(parser.json_ld), 1)
@@ -1481,8 +1504,10 @@ class SiteGeneratorTests(unittest.TestCase):
         items = collection["mainEntity"]["itemListElement"]
 
         self.assertEqual(collection["@type"], "CollectionPage")
-        self.assertEqual(collection["name"], "IdeaMortem — 创业点子的死法档案与科技树")
-        self.assertEqual(collection["isPartOf"]["name"], "IdeaMortem")
+        self.assertEqual(collection["name"], "IdeaMortem（因树预衡） — 创业点子的死法档案与科技树")
+        self.assertEqual(collection["isPartOf"]["name"], "IdeaMortem（因树预衡）")
+        self.assertEqual(collection["isPartOf"]["alternateName"], "因树")
+        self.assertEqual(collection["description"], parser.descriptions[0])
         self.assertEqual(collection["author"], {"@type": "Person", "name": "ResistanceYX"})
         self.assertEqual(collection["publisher"], {"@type": "Person", "name": "ResistanceYX"})
         self.assertEqual(collection["@id"], f"{PUBLIC_SITE_URL}/#collection")
@@ -1643,7 +1668,8 @@ class SiteGeneratorTests(unittest.TestCase):
         content = (output / "llms.txt").read_text(encoding="utf-8")
         links = re.findall(r"\[([^]]+)\]\((https://[^)]+)\)", content)
 
-        self.assertTrue(content.startswith("# IdeaMortem\n\n> "))
+        self.assertTrue(content.startswith("# IdeaMortem（因树预衡）\n\n> "))
+        self.assertIn("中文全名“因树预衡”，简称“因树”；英文品牌为IdeaMortem。", content)
         self.assertEqual(re.findall(r"^## .+$", content, re.MULTILINE), ["## 公开站点", "## 仓库公开文档"])
         self.assertEqual(
             {label for label, _url in links},

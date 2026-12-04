@@ -73,6 +73,22 @@ class IndexGeneratorTests(unittest.TestCase):
         self.assertIn("| 复活候选 | 1 |", content)
         self.assertIn("| 预审 | 2 |", content)
 
+    def test_index_exposes_current_chinese_brand_and_pre_mortem_archive(self) -> None:
+        root = self.make_repo()
+        (root / "nodes" / "0001-alpha.yaml").write_text(
+            node_text("alpha", "甲节点"), encoding="utf-8"
+        )
+
+        content = generate_index(root)
+
+        self.assertTrue(content.startswith("# IdeaMortem（因树预衡）点子索引与死因统计\n"))
+        self.assertIn(
+            "> 因树预衡，简称“因树”，英文品牌为 IdeaMortem；本索引覆盖 pre-mortem archive（事前预审档案）与真实验尸档案，两类记录不混写。",
+            content,
+        )
+        self.assertEqual(content.count("pre-mortem archive"), 1)
+        self.assertTrue(index_is_current(root))
+
     def test_repeated_generation_is_deterministic(self) -> None:
         root = self.make_repo()
         (root / "nodes" / "0001-stable.yaml").write_text(
