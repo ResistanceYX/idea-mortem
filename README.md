@@ -1,8 +1,10 @@
-# IdeaMortem
+# IdeaMortem（因树预衡）
 
 > 每个点子只死一次，但死因可以被检索一万次。
 
-**曾用名**：`idea-tree`。项目现名与仓库slug统一为IdeaMortem／idea-mortem，既有节点永久编号不变。
+**中文名**：因树预衡；**简称**：因树。英文品牌与仓库slug仍分别为IdeaMortem／idea-mortem，既有节点永久编号不变。
+
+**曾用名**：`idea-tree`。历史日志、历史版本和旧姓名记录保留原貌，不因本次中文名更新而全局抹改。
 
 这里是一座创业点子的死法档案与科技树，可按创业死法、失败死因、证据和可拆零件检索。每个节点记录：点子一句话、死因分类、证据链接、可拆零件、死因保质期。
 
@@ -57,7 +59,7 @@
 
 - **工作方式**：AI初稿，人类审核定案。
 - **全量索引**：[INDEX.md](INDEX.md)（由节点自动生成的检索目录与死因统计，请勿手工维护节点数据）。
-- **公开静态索引站**：[IdeaMortem 静态站](https://resistanceyx.github.io/idea-mortem/)（由 `nodes/*.yaml` 自动生成，支持检索、组合筛选与单节点档案页；通过
+- **公开静态索引站**：[因树预衡（IdeaMortem）静态站](https://resistanceyx.github.io/idea-mortem/)（由 `nodes/*.yaml` 自动生成，支持检索、组合筛选与单节点档案页；通过
   GitHub Pages 工作流更新）。
 - **科技树关系图**：[科技树页](https://resistanceyx.github.io/idea-mortem/graph.html)（由正式节点的“相关节点”双端声明自动派生；`graph.html` 与
    `data/graph.json`均由生成器维护。直接派生显示方向，一般相关不显示方向，孤立节点保留在完整列表与可选图形分组中；不按id形态、标题或抽象相似性推断关系）。
