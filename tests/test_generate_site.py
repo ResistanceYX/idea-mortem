@@ -1,7 +1,9 @@
 import json
 import re
+import struct
 import tempfile
 import unittest
+import zlib
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from pathlib import Path
@@ -54,6 +56,7 @@ class HeadMetadataParser(HTMLParser):
         self.canonicals: list[str] = []
         self.describedby: list[str] = []
         self.og: dict[str, list[str]] = {}
+        self.twitter: dict[str, list[str]] = {}
         self.titles: list[str] = []
         self.descriptions: list[str] = []
         self.json_ld: list[str] = []
@@ -73,6 +76,8 @@ class HeadMetadataParser(HTMLParser):
             self.describedby.append(attributes.get("href") or "")
         if tag == "meta" and (attributes.get("property") or "").startswith("og:"):
             self.og.setdefault(attributes["property"], []).append(attributes.get("content") or "")
+        if tag == "meta" and (attributes.get("name") or "").startswith("twitter:"):
+            self.twitter.setdefault(attributes["name"], []).append(attributes.get("content") or "")
         if tag == "script" and attributes.get("type") == "application/ld+json":
             self._json_ld_open = True
             self.json_ld.append("")
@@ -88,6 +93,25 @@ class HeadMetadataParser(HTMLParser):
             self._title_open = False
         if tag == "script" and self._json_ld_open:
             self._json_ld_open = False
+
+def test_social_cover() -> bytes:
+    """Build a dependency-free 1200×630 PNG fixture for isolated generator tests."""
+    def chunk(kind: bytes, payload: bytes) -> bytes:
+        body = kind + payload
+        return struct.pack(">I", len(payload)) + body + struct.pack(">I", zlib.crc32(body))
+
+    scanline = b"\x00" + b"\x12\x15\x1c" * 1200
+    pixels = scanline * 630
+    return b"".join((
+        b"\x89PNG\r\n\x1a\n",
+        chunk(b"IHDR", struct.pack(">IIBBBBB", 1200, 630, 8, 2, 0, 0, 0)),
+        chunk(b"IDAT", zlib.compress(pixels, 9)),
+        chunk(b"IEND", b""),
+    ))
+
+
+TEST_SOCIAL_COVER = test_social_cover()
+
 
 def node_text(
     node_id: str,
@@ -132,6 +156,7 @@ class SiteGeneratorTests(unittest.TestCase):
         (assets / "style.css").write_text("body { color: black; }\n", encoding="utf-8")
         (assets / "site.js").write_text("(() => {})();\n", encoding="utf-8")
         (assets / "graph.js").write_text("(() => {})();\n", encoding="utf-8")
+        (assets / "social-cover.png").write_bytes(TEST_SOCIAL_COVER)
         (root / "README.md").write_text(
             """# 测试仓库
 
@@ -336,6 +361,9 @@ class SiteGeneratorTests(unittest.TestCase):
         self.assertEqual(content.count('id="search"'), 1)
         self.assertEqual(content.count('id="domain-filter"'), 1)
         self.assertEqual(content.count('id="filters"'), 1)
+        self.assertIn('<form class="filters" id="filters" aria-label="检索节点" onsubmit="return false" hidden>', content)
+        self.assertIn('<noscript class="filter-noscript"><p>', content)
+        self.assertIn('检索与筛选控件已隐藏。全部节点、快速查看和完整档案链接仍可直接使用。', content)
         self.assertIn('name="death-filter" value="政策风险"', content)
         self.assertIn('id="status-filter"', content)
         self.assertIn('id="archive-filter"', content)
@@ -874,6 +902,10 @@ class SiteGeneratorTests(unittest.TestCase):
         self.assertTrue((output / "assets" / "style.css").is_file())
         self.assertTrue((output / "assets" / "site.js").is_file())
         self.assertTrue((output / "assets" / "graph.js").is_file())
+        cover = output / "assets" / "social-cover.png"
+        self.assertTrue(cover.is_file())
+        self.assertEqual(cover.read_bytes(), TEST_SOCIAL_COVER)
+        self.assertEqual(struct.unpack(">II", cover.read_bytes()[16:24]), (1200, 630))
         self.assertTrue((output / "data" / "nodes.json").is_file())
         self.assertTrue((output / "data" / "graph.json").is_file())
         self.assertTrue((output / "data" / "search-index.json").is_file())
@@ -1409,7 +1441,10 @@ class SiteGeneratorTests(unittest.TestCase):
                 self.assertEqual(parser.describedby, [f"{PUBLIC_SITE_URL}/llms.txt"])
                 self.assertEqual(
                     set(parser.og),
-                    {"og:title", "og:description", "og:url", "og:type"},
+                    {
+                        "og:title", "og:description", "og:url", "og:type", "og:image",
+                        "og:image:type", "og:image:width", "og:image:height", "og:image:alt",
+                    },
                 )
                 for values in parser.og.values():
                     self.assertEqual(len(values), 1)
@@ -1423,7 +1458,15 @@ class SiteGeneratorTests(unittest.TestCase):
                 self.assertEqual((canonical.scheme, canonical.netloc), ("https", "resistanceyx.github.io"))
                 self.assertFalse(canonical.query)
                 self.assertFalse(canonical.fragment)
-                self.assertNotIn("og:image", parser.og, "本期不得伪造社交预览图占位")
+                self.assertEqual(parser.og["og:image"], [f"{PUBLIC_SITE_URL}/assets/social-cover.png"])
+                self.assertEqual(parser.og["og:image:type"], ["image/png"])
+                self.assertEqual(parser.og["og:image:width"], ["1200"])
+                self.assertEqual(parser.og["og:image:height"], ["630"])
+                self.assertEqual(
+                    parser.og["og:image:alt"],
+                    ["IdeaMortem（因树预衡）：创业点子的死法档案与科技树"],
+                )
+                self.assertEqual(parser.twitter, {"twitter:card": ["summary_large_image"]})
 
                 if path == "index.html":
                     self.assertEqual(
@@ -1872,6 +1915,26 @@ class SiteGeneratorTests(unittest.TestCase):
         self.assertIn("h1, h2, h3, p { overflow-wrap: anywhere; }", css)
         self.assertRegex(css, r"\.graph-canvas\s*\{[^}]*overflow-x:\s*auto")
         self.assertRegex(css, r"\.graph-svg\s*\{[^}]*min-width:\s*960px")
+
+    def test_progressive_filters_and_desktop_graph_loading_invariants(self) -> None:
+        repository = Path(__file__).resolve().parents[1]
+        assets = repository / "site" / "assets"
+        js = (assets / "site.js").read_text(encoding="utf-8")
+        graph_js = (assets / "graph.js").read_text(encoding="utf-8")
+        css = (assets / "style.css").read_text(encoding="utf-8")
+
+        self.assertIn("const form = document.querySelector('#filters');", js)
+        self.assertIn("|| !records.length || !count || !empty || !reset || !catalog", js)
+        self.assertEqual(js.count("form.hidden = false;"), 1)
+        self.assertLess(js.index("sortRecords();\n    sortControl.hidden = false;"), js.index("form.hidden = false;"))
+        self.assertLess(js.index("search.addEventListener('input', applyFilters);"), js.index("form.hidden = false;"))
+        self.assertIn('#graph-browser[aria-busy="true"] { min-height: 72vh; min-height: 72dvh; }', css)
+        desktop_rule = css.index('#graph-browser[aria-busy="true"]')
+        self.assertLess(css.rindex("@media (min-width: 1100px)", 0, desktop_rule), desktop_rule)
+        self.assertNotIn('#graph-browser[aria-busy="false"]', css)
+        self.assertIn('ui.browser.setAttribute("aria-busy", "false");', graph_js)
+        self.assertGreaterEqual(graph_js.count('ui.browser.setAttribute("aria-busy", "false");'), 2)
+        self.assertIn('ui.list.hidden = false;', graph_js)
 
     def test_output_directory_cannot_erase_repository_or_parent(self) -> None:
         root = self.make_repo()
