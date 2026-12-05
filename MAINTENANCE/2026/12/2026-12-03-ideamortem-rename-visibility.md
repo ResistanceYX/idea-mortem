@@ -77,3 +77,10 @@
 - 新公开首页返回200，标题为`IdeaMortem — 创业点子的死法档案与科技树 | ResistanceYX`，canonical使用新根地址；llms.txt首行为`# IdeaMortem`；sitemap含67条且全部使用`/idea-mortem/`；公开data/nodes.json为60项。
 - 分批上传的中间状态不被最终成功抹掉：[validate 47140811737](https://github.com/ResistanceYX/idea-mortem/actions/runs/47140811737)在校验引用元数据失败；[validate 47140906199](https://github.com/ResistanceYX/idea-mortem/actions/runs/47140906199)与[Pages 47140905998](https://github.com/ResistanceYX/idea-mortem/actions/runs/47140905998)在自动化测试失败，后者部署为skipped。最终成功只证明最终提交状态，不回写这些历史结果。
 - v0.1.0 Tag仍指向`77019d5b3207203af2a55c4b0405595279183015`，保持idea-tree历史快照；新v0.2.0由[单独发布日志](2026-12-03-v020-release.md)记录，不与本节既有事实混写。
+
+## 9. 旧Pages实测与明确退役决定（2026-12-05）
+
+- `https://github.com/ResistanceYX/idea-tree`实测以HTTP 301重定向到`ResistanceYX/idea-mortem`；该重定向属于GitHub仓库改名行为，不能推导出旧Pages也会跳转。
+- `https://resistanceyx.github.io/idea-tree/`实测返回404，`https://resistanceyx.github.io/`也返回404；新站`https://resistanceyx.github.io/idea-mortem/`返回200。旧Pages没有自动跳转到新站。
+- 本轮明确退役旧Pages，不新建同名`idea-tree`仓库来承载跳转页，以免占用旧名并破坏现有GitHub仓库改名重定向。首发材料只使用新仓库与新站地址。
+- 该决定不宣称旧深链已经恢复可达。若以后确认确有旧深链传播，再单独立项评估兼容方案；不在首发前仓促新增仓库、跳转脚本或第二套站点。

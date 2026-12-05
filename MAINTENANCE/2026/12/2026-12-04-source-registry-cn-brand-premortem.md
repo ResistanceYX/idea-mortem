@@ -1,12 +1,12 @@
 # 四家外部信源登记与因树预衡中文品牌更新
 
-- 状态：部分完成
+- 状态：已完成
 - 开始日期：2026-12-04
-- 完成日期：未完成
+- 完成日期：2026-12-05（本批既定范围的云端收尾日期）
 - 类型：文档维护／静态站生成器／品牌与索引文案
 - 关联 Issue：无
-- 最终云端提交：未上传，无
-- 最终验证运行：本地最终回归通过，结果见第5节；云端未运行
+- 最终云端提交：[ec84d76c132d3633d496ec2cc61cd2e04cd0731e](https://github.com/ResistanceYX/idea-mortem/commit/ec84d76c132d3633d496ec2cc61cd2e04cd0731e)
+- 最终验证运行：[validate 47361868734](https://github.com/ResistanceYX/idea-mortem/actions/runs/47361868734)与[Pages 47361868701](https://github.com/ResistanceYX/idea-mortem/actions/runs/47361868701)均成功；公开复核见第7节
 
 ## 1. 背景与目标
 
@@ -104,3 +104,10 @@
 本轮没有上传GitHub，没有创建或起草四个候选清单Issue，没有联系竞品或维护方，没有启动批量导入，没有新增、删除或修改正式节点，也没有改变任何复活状态、置信度、死因保质期或人工复核结论。
 
 下一轮处理四个候选清单Issue时，应以本批登记为来源底稿，分别固定范围、读取日期、许可与排除项；Ideas That Died若仍缺乏最低补证材料，应继续诚实保留缺口。主编审核并上传本批后，再分别复核云端源文件、validate、Pages、公开首页、公开维护页和 `llms.txt`，不能把本地结果直接写成云端通过。
+
+## 7. 本批云端收尾（2026-12-05复核）
+
+- 第1—6节保留起稿、实施和上传前状态。主编已上传本批，最终云端提交为[ec84d76c132d3633d496ec2cc61cd2e04cd0731e](https://github.com/ResistanceYX/idea-mortem/commit/ec84d76c132d3633d496ec2cc61cd2e04cd0731e)。
+- [validate 47361868734](https://github.com/ResistanceYX/idea-mortem/actions/runs/47361868734)与[Pages 47361868701](https://github.com/ResistanceYX/idea-mortem/actions/runs/47361868701)均成功。
+- 公开首页、维护页、鸣谢页、llms.txt、sitemap.xml及公开nodes JSON已分别重新读取：首页标题为`IdeaMortem（因树预衡） — 创业点子的死法档案与科技树 | ResistanceYX`；llms.txt首行为`# IdeaMortem（因树预衡）`；sitemap含67条且全部位于`/idea-mortem/`；公开nodes JSON为60项。
+- 本批既定的信源登记、中文品牌和公开文案范围至此完成。四个候选清单Issue及其后续补证、粗筛、人工审议和候选导入属于独立后续工作，不并入本批完成声明。
