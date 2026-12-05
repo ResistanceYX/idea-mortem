@@ -86,6 +86,8 @@ h1, h2, h3 { font-family: var(--serif); }
 .distribution-count { color: var(--text); font-family: var(--mono); font-size: 11px; text-align: right; white-space: nowrap; }
 .distribution-return { margin-top: 16px; }
 .filters { display: grid; gap: 12px; }
+.filter-noscript { display: block; margin: 24px 0 0; color: var(--muted); font-size: 13px; line-height: 1.8; }
+.filter-noscript p { margin: 0; }
 .filters h2 { margin: 0 0 4px; color: var(--gold-soft); font-size: 19px; letter-spacing: .06em; }
 .advanced-filters > summary { display: none; }
 .advanced-filters-body { display: grid; gap: 12px; }
@@ -460,6 +462,7 @@ h1, h2, h3 { font-family: var(--serif); }
 }
 
 @media (min-width: 1100px) {
+  #graph-browser[aria-busy="true"] { min-height: 72vh; min-height: 72dvh; }
   .graph-workspace { grid-template-columns: minmax(0, 1fr) 340px; gap: 34px; align-items: start; }
   .graph-inspector { position: sticky; top: 92px; max-height: calc(100dvh - 112px); overflow-y: auto; padding-right: 8px; scrollbar-width: thin; }
 }
@@ -491,7 +494,7 @@ h1, h2, h3 { font-family: var(--serif); }
 @media (max-width: 1099px) {
   .intro { display: contents; }
   .intro-overview { order: 1; }
-  .filters { order: 2; }
+  .filters, .filter-noscript { order: 2; }
   .recent-reviews { order: 3; }
   .catalog { order: 4; }
   .distribution { order: 5; }

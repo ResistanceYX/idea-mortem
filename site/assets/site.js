@@ -17,8 +17,9 @@
   }
 
   function initFilters() {
+    const form = document.querySelector('#filters');
     const search = document.querySelector('#search');
-    if (!search) return;
+    if (!form || !search) return;
 
     const filters = {
       domain: document.querySelector('#domain-filter'),
@@ -35,6 +36,12 @@
     const catalog = document.querySelector('.catalog');
     const sortControl = document.querySelector('#sort-control');
     const sortSelect = document.querySelector('#record-sort');
+    if (
+      Object.values(filters).some((filter) => !filter)
+      || !records.length || !count || !empty || !reset || !catalog
+      || !sortControl || !sortSelect
+    ) return;
+
     let fullIndex = null;
     let indexPromise = null;
     let indexFailed = false;
@@ -227,13 +234,13 @@
       applyFilters();
       search.focus();
     });
-    if (catalog && sortControl && sortSelect && empty) {
-      sortSelect.addEventListener('change', () => {
-        sortRecords();
-        applyFilters();
-      });
-      sortControl.hidden = false;
-    }
+    sortSelect.addEventListener('change', () => {
+      sortRecords();
+      applyFilters();
+    });
+    sortRecords();
+    sortControl.hidden = false;
+    form.hidden = false;
   }
 
   function initSectionJumps() {
