@@ -347,6 +347,12 @@ def page_head(
   <meta property="og:description" content="{escape(description)}">
   <meta property="og:url" content="{escape(canonical)}">
   <meta property="og:type" content="{escape(og_type)}">
+  <meta property="og:image" content="{escape(public_url('assets/social-cover.png'))}">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="IdeaMortem（因树预衡）：创业点子的死法档案与科技树">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2312151c'/%3E%3Cpath d='M32 12v40M32 26 18 18M32 34l14-8M32 44 20 52' fill='none' stroke='%23c5a059' stroke-width='4'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="{prefix}assets/style.css">
   {structured_data_html}
@@ -1482,7 +1488,7 @@ def render_index(
       {''.join(f'<span>{status}<strong>{revival_counts[status]}</strong></span>' for status in REVIVAL_STATUSES)}
     </div>
     </div>
-    <form class="filters" id="filters" aria-label="检索节点" onsubmit="return false">
+    <form class="filters" id="filters" aria-label="检索节点" onsubmit="return false" hidden>
       <h2 id="filters-title" tabindex="-1">检索档案</h2>
       <div class="field">
         <label for="search">标题、编号、id或公开档案全文</label>
@@ -1516,6 +1522,7 @@ def render_index(
       <a class="mobile-filter-link" id="filter-results-link" href="#catalog-title" aria-label="查看 {len(records)} 个筛选结果并返回节点列表">查看 {len(records)} 个结果 ↑</a>
       <a class="mobile-filter-link distribution-jump" id="distribution-jump" href="#distribution-title" aria-label="查看全部死法条目的类型分布">查看全部死法统计 ↓</a>
     </form>
+    <noscript class="filter-noscript"><p>当前未启用 JavaScript，检索与筛选控件已隐藏。全部节点、快速查看和完整档案链接仍可直接使用。</p></noscript>
     <section class="distribution" aria-labelledby="distribution-title">
       <h2 id="distribution-title" tabindex="-1">死法条目分布</h2>
       {''.join(distribution)}
@@ -2342,8 +2349,9 @@ def build_site(root: Path, output: Path) -> int:
         not (assets / "style.css").is_file()
         or not (assets / "site.js").is_file()
         or not (assets / "graph.js").is_file()
+        or not (assets / "social-cover.png").is_file()
     ):
-        raise ValueError("site/assets/ 缺少 style.css、site.js 或 graph.js")
+        raise ValueError("site/assets/ 缺少 style.css、site.js、graph.js 或 social-cover.png")
 
     if output.exists():
         shutil.rmtree(output)
@@ -2398,6 +2406,7 @@ def build_site(root: Path, output: Path) -> int:
     shutil.copy2(assets / "style.css", output / "assets" / "style.css")
     shutil.copy2(assets / "site.js", output / "assets" / "site.js")
     shutil.copy2(assets / "graph.js", output / "assets" / "graph.js")
+    shutil.copy2(assets / "social-cover.png", output / "assets" / "social-cover.png")
     (output / ".nojekyll").write_text("", encoding="utf-8")
     build_discovery_files(root, output, records, reviews)
     return len(records)
