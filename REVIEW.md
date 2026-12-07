@@ -26,9 +26,9 @@
 | 三个月内 | 1 |
 | 三个月 | 6 |
 | 三至六个月 | 0 |
-| 六个月 | 9 |
+| 六个月 | 10 |
 | 六至十二个月 | 6 |
-| 一年 | 31 |
+| 一年 | 30 |
 | 一年至两年 | 2 |
 | 两年 | 2 |
 | 两年至三年 | 0 |
@@ -58,6 +58,7 @@
 | `0053` | [单游戏专项AI战术指挥](nodes/0053-single-game-ai-tactical-commander.yaml) | 2026-11-28 | 2027-05-28 | 待复核 | — | — | — |
 | `0055` | [AI受控仿真反诈教学与授权演练平台](nodes/0055-controlled-anti-scam-simulation-training.yaml) | 2026-11-30 | 2027-05-30 | 待复核 | — | — | — |
 | `0060` | [数学补完计划](nodes/0060-mathematics-completion.yaml) | 2026-12-03 | 2027-06-03 | 待复核 | — | — | — |
+| `0034` | [开源知网论文全量扫描与科研诚信反馈Agent](nodes/0034-open-source-cnki-paper-integrity-feedback-agent.yaml) | 2026-12-06 | 2027-06-06 | 待复核 | — | — | — |
 | `0010` | [AI立法意见辅助提交](nodes/0010-ai-legal-loophole-hunter_legislation-feedback.yaml) | 2026-10-30 | 2027-06-30 | 待复核 | — | — | — |
 | `0002` | [基于概率学模型的高考志愿填报服务（C端）](nodes/0002-gaokao-zhiyuan-ai.yaml) | 2026-12-02 | 2027-07-15 | 已复核 | 修复证据 | 2026-12-02 | 第一次提前实质复核。维持预审、死透、五类一级死法及各项置信度；为季节魔咒回填二级死法“需求窗口型”。<br>重新核对原有8个唯一证据链接，并补读广东2026年官方填报通知、2026年夸克公开产品说明与澎湃独立报道；<br>直接访问出现的403、503或SSL错误按访问受限记录，不据此判定链接失效。<br>官方时段与行业案例继续支持需求窗口机制；新证据要求删除“协作导出普遍残缺”“零复购”“个人开发者无资质”等过宽表述，<br>但不改变通用收费一键C端产品受免费大厂、短期窗口、信任责任和监管边界共同约束的原判。<br>本地附件仍存在且位于evidence隔离目录，只核对存在与隔离，不读取、复述或扩散个人成绩信息。<br>二级标签不增加主死法数量；保质期继续保持2027年7月15日，以覆盖2027年主要填报与录取观察窗口，而非机械顺延一年。<br> |
 | `0045` | [不可选块可调注释通用代码注释Agent](nodes/0045-code-comment-agent_batch.yaml) | 2026-11-25 | 2027-08-25 | 待复核 | — | — | — |
@@ -84,7 +85,6 @@
 | `0031` | [DNA健康信息与就医讨论辅助Agent](nodes/0031-dna-health-information-clinical-discussion-agent.yaml) | 2026-11-14 | 2027-11-14 | 待复核 | — | — | — |
 | `0032` | [AI自助生成与使用表情包插件](nodes/0032-ai-generated-chat-sticker-plugin.yaml) | 2026-11-14 | 2027-11-14 | 待复核 | — | — | — |
 | `0033` | [开源古籍版本比对与校勘辅助Agent插件](nodes/0033-open-source-guji-collation-agent-plugin.yaml) | 2026-11-14 | 2027-11-14 | 待复核 | — | — | — |
-| `0034` | [开源知网论文全量扫描与科研诚信反馈Agent](nodes/0034-open-source-cnki-paper-integrity-feedback-agent.yaml) | 2026-11-15 | 2027-11-15 | 待复核 | — | — | — |
 | `0035` | [开源单文献学术评议Agent](nodes/0035-open-source-single-paper-academic-review-agent.yaml) | 2026-11-15 | 2027-11-15 | 待复核 | — | — | — |
 | `0036` | [基于多次多模态回传的超深海数据传输系统](nodes/0036-hadal-multimodal-store-forward-data-transfer.yaml) | 2026-11-16 | 2027-11-16 | 待复核 | — | — | — |
 | `0037` | [超深海既有数据识别与未知候选搜索反馈Agent](nodes/0037-hadal-data-recognition-unknown-search-agent.yaml) | 2026-11-16 | 2027-11-16 | 待复核 | — | — | — |
