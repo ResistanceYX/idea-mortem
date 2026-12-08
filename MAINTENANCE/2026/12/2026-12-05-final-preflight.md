@@ -1,11 +1,13 @@
 # 首发前最后一轮状态收尾、前端可靠性与社交封面
 
 - 状态：已完成
-- 云端状态：本地修改与验证已完成；本批尚未上传，云端validate、Pages部署和更新后的公开站均未验收
+- 云端状态：已完成；首发收尾首次齐套提交、后续社交封面替换及对应工作流均已复核，真实结果见第7节
 - 开始日期：2026-12-05
-- 完成日期：2026-12-05（本地）
+- 完成日期：2026-12-07（云端内容收尾）；2026-12-09复核公开状态
 - 类型：维护日志／静态站渐进增强／加载稳定性／社交元数据
 - 固定基线：[2a55efdc3b09d4d7d2feaaccbf3c36bd376e1874](https://github.com/ResistanceYX/idea-mortem/commit/2a55efdc3b09d4d7d2feaaccbf3c36bd376e1874)
+- 最终云端提交：[fa382f527dcb12ea09357a66ca7b697166201717](https://github.com/ResistanceYX/idea-mortem/commit/fa382f527dcb12ea09357a66ca7b697166201717)（社交封面后续替换）
+- 最终验证运行：[Pages 47881304076](https://github.com/ResistanceYX/idea-mortem/actions/runs/47881304076)
 - 关联 Issue：无
 
 ## 1. 审议结论与范围
@@ -52,3 +54,9 @@ graph.json返回503、graph.js被阻断及无JavaScript三种情况均显示完�
 本轮源文件差异限定为11个：修改9个既有文件（5篇维护／鸣谢文档、4个生成器／脚本／样式／测试文件），另新增社交封面和本日志。正式节点、INDEX、REVIEW、CITATION、工作流及既有Release均未修改；最终SHA-256白名单审计随更新包说明给出。
 
 本地通过不等于云端完成。主编审核后只需上传包内列出的相对路径，不上传`_site`、浏览器截图、备份、私有附件或第三方全文。上传后须分别复核云端validate、Pages构建与部署、公开首页、科技树、维护页、鸣谢页及封面元数据；只有实际读取成功后，才能把云端状态改为已完成。
+
+## 7. 云端验收追加（2026-12-09）
+
+- 2026-12-05分批上传保留了中间失败记录；首发收尾文件齐套后的提交 [`f7a2e9300c54`](https://github.com/ResistanceYX/idea-mortem/commit/f7a2e9300c54) 对应 [validate 47521969396](https://github.com/ResistanceYX/idea-mortem/actions/runs/47521969396) 与 [Pages 47521969442](https://github.com/ResistanceYX/idea-mortem/actions/runs/47521969442)，两者均成功。中间失败不改写成当前仍失败，也不删除历史。
+- 2026-12-07提交 [`fa382f527dcb`](https://github.com/ResistanceYX/idea-mortem/commit/fa382f527dcb) 只替换 `site/assets/social-cover.png`，对应 [Pages 47881304076](https://github.com/ResistanceYX/idea-mortem/actions/runs/47881304076) 成功。当前公开封面返回200，为1200×630 PNG，且与最新云端源文件的SHA-256一致。
+- 本次只把原“待上传、待云端复核”状态更新为实际结果，没有改变第1—6节的功能范围、本地测试数字或旧Pages退役结论；后续节点和储备稿变化不属于本批新增功能。
