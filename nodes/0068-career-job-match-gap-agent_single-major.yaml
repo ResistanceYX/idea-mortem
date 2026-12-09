@@ -28,8 +28,8 @@ id: career-job-match-gap-agent_single-major
           若评估不能显示增量价值，或系统仍把专业当筛选边界，则应退回0066而不是维持独立子题。
     案例: 生物学学位持有者进入管理、教育、商业和金融等非单一路径，直接否定“一个专业只对应一个自然职业出口”的强版本
     证据链接:
-      - https://www.bls.gov/careeroutlook/2021/article/field-of-degree-and-careers.htm
-      - https://www.hamiltonproject.org/publication/post/where-will-your-degree-take-you-career-paths-after-college/
+      - https://www.bls.gov/ooh/field-of-degree/biology/biology-field-of-degree.htm
+      - https://www.hamiltonproject.org/publication/paper/putting-your-major-to-work-career-paths-after-college/
       - https://www150.statcan.gc.ca/n1/pub/89-648-x/89-648-x2020001-eng.htm
     置信度: 高
 
@@ -47,8 +47,8 @@ id: career-job-match-gap-agent_single-major
           本轮没有选定专业、培养方案、用户样本或对照结果，不能把同学的原始设想当作需求已成立。
     案例: “某专业十大职业”容易生成，但真正可能有增量的是把一门实验课的具体产出转成可核验任务证据，并找回通用匹配漏掉的相邻岗位
     证据链接:
-      - https://www.bls.gov/careeroutlook/2021/article/field-of-degree-and-careers.htm
-      - https://www.hamiltonproject.org/publication/post/where-will-your-degree-take-you-career-paths-after-college/
+      - https://www.bls.gov/ooh/field-of-degree/biology/biology-field-of-degree.htm
+      - https://www.hamiltonproject.org/publication/paper/putting-your-major-to-work-career-paths-after-college/
       - https://arxiv.org/html/2404.13163v2
     置信度: 中
 
@@ -104,7 +104,7 @@ id: career-job-match-gap-agent_single-major
           提供专业外遗漏检查和人工纠错，不以专业预测个人价值、收入或成功概率。
     案例: 对同一份学生材料，系统既不能只推“本专业标准职业”，也不能把专业训练全部视为无关；信任来自可审查的证据和完整候选空间
     证据链接:
-      - https://www.hamiltonproject.org/publication/post/where-will-your-degree-take-you-career-paths-after-college/
+      - https://www.hamiltonproject.org/publication/paper/putting-your-major-to-work-career-paths-after-college/
       - https://www150.statcan.gc.ca/n1/pub/89-648-x/89-648-x2020001-eng.htm
     置信度: 中
 
