@@ -162,8 +162,9 @@ id: multilingual-public-microblogging-network
 审核日期: 2026-12-28
 
 备注: |
-  稿件状态：本稿为AI起草、待主编审核的验尸工作稿；未分配正式编号，未上传GitHub，未勾选或修改Issue #20／#24。
-  审核人字段指定项目既定审核责任人，审核日期记录本轮起草与校验日期，不表示主编已经批准；正式入库时由主编确认编号、审核日期及判断字段。
+  稿件状态：本节点由AI起草、主编ResistanceYX审核定案，正式编号0071，于2026-12-28上传GitHub。
+  外部候选审议结果与正式节点链接以Issue #20的C022记录为准；Issue #24的固定canonical 12条不包含Koo，本条不纳入其候选计数。
+  节点已入库不表示Issue #20整批45条均已完成审议，也不替代按死因保质期进行的实质复核。
   真实事件重建：Koo于2020年实际推出多语种公开微博服务，经历印度、尼日利亚和巴西的用户迁移，后于2024年7月3日由创始人宣布停止公共服务。
   PLOS One论文独立记载其于2024年7月停止运营；创始人公告则记录合作谈判失败和高技术服务成本。
   本节点验尸对象是Koo式“多语种＋事件迁移＋通用公开关注网络＋广告变现”组合路线，不是Bombinate Technologies法人的全部后续活动，
@@ -187,7 +188,7 @@ id: multilingual-public-microblogging-network
   若出现重大平台或技术条件变化则提前复核，不得把历史事实稳定当成机械顺延复活结论的理由。
 
   外部知识库来源：
-  - 知识库名称：Failed Startups India（Startup Postmortem: India Edition）
+  - 知识库名称：Failed Startups India（Startup Postmortem: India Edition
     原始条目：固定提交091803c58763b3a0ae529b6b0fa744de19156161，工作表fail_startup -1，S.No=22，C022 Koo App；
               原库无逐条独立公开URL，知识库主页为https://github.com/Ojas-04Panse/failed-startups-india
     来源库形态：验尸类
